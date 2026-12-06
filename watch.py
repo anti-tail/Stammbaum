@@ -294,6 +294,19 @@ def post(webhook, payload):
 
 # ---------- 本体 ----------
 
+def load_webhooks(raw: str) -> dict:
+    """DISCORD_WEBHOOKS を読む。末尾のカンマは許す。URL はログに出さない。"""
+    cleaned = re.sub(r",\s*([}\]])", r"\1", raw.strip())
+    try:
+        hooks = json.loads(cleaned)
+    except json.JSONDecodeError as ex:
+        sys.exit(f"DISCORD_WEBHOOKS の書き方が正しくありません（{ex.lineno} 行目 {ex.colno} 文字目付近）。"
+                 '{"チャンネルの id": "Webhook の URL"} の形で書いてください。')
+    if not isinstance(hooks, dict):
+        sys.exit('DISCORD_WEBHOOKS は {"チャンネルの id": "Webhook の URL"} の形で書いてください。')
+    return hooks
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=str(ROOT / "config.yaml"))
@@ -306,7 +319,7 @@ def main():
     since = TODAY - dt.timedelta(days=int(settings.get("lookback_days", 30)))
     limit = int(settings.get("max_posts_per_run", 15))
     username = settings.get("bot_name", "Stammbaum")
-    hooks = json.loads(os.environ.get("DISCORD_WEBHOOKS") or "{}")
+    hooks = load_webhooks(os.environ.get("DISCORD_WEBHOOKS") or "{}")
     seen = load_json(SEEN_PATH, {})
     cache = load_json(JOURNAL_CACHE_PATH, {})
     failures = 0
