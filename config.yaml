@@ -1,0 +1,66 @@
+# 監視の設定。チャンネルを足すときは channels に1ブロック加え、
+# 同じ id で Discord の Webhook URL を GitHub の Secret に登録する。
+
+settings:
+  lookback_days: 30        # 何日前までに出た論文を見るか（既読は自動で除く）
+  max_posts_per_run: 15    # 1回の実行で1チャンネルに流す上限
+  bot_name: Stammbaum
+  mailto: ""               # 連絡先メール（任意）
+
+channels:
+  # 主要誌の新着をまとめて流す
+  - id: journals
+    name: 主要誌の新着
+    color: "#5865F2"
+    sources:
+      - type: openalex
+        journals:
+          - Diachronica
+          - Journal of Historical Linguistics
+          - Language Dynamics and Change
+          - Folia Linguistica Historica
+          - Indogermanische Forschungen
+          - Transactions of the Philological Society
+
+  - id: indo-european
+    name: 印欧語
+    color: "#E67E22"
+    sources:
+      - type: openalex
+        search: '("Indo-European" OR "Proto-Indo-European" OR Anatolian OR Tocharian) AND (etymology OR reconstruction OR "sound change" OR laryngeal OR phylogeny OR diachronic)'
+
+  - id: japonic-koreanic
+    name: 日琉・朝鮮語
+    color: "#E74C3C"
+    sources:
+      - type: openalex
+        search: '(Japonic OR Ryukyuan OR "Old Japanese" OR "Proto-Japonic" OR Koreanic OR "Middle Korean" OR "Old Korean") AND (historical OR reconstruction OR accent OR etymology OR diachronic OR proto)'
+      - type: jstage
+        keywords: [日琉祖語, 琉球祖語, アクセント史, 上代日本語, 中期朝鮮語]
+
+  - id: transeurasian
+    name: テュルク・モンゴル・ツングース・ニヴフ・アイヌ
+    color: "#1ABC9C"
+    sources:
+      - type: openalex
+        search: '(Turkic OR Mongolic OR Tungusic OR Transeurasian OR Altaic OR Nivkh OR Ainu) AND (historical OR etymology OR reconstruction OR "language contact" OR loanword OR proto)'
+
+  - id: sinitic
+    name: 漢語・シナ＝チベット
+    color: "#9B59B6"
+    sources:
+      - type: openalex
+        search: '("Old Chinese" OR "Middle Chinese" OR "Sino-Tibetan" OR "Proto-Sino-Tibetan") AND (reconstruction OR phonology OR etymology OR historical)'
+      - type: jstage
+        keywords: [上古音, 中古音]
+
+  - id: methods
+    name: 計量・系統の方法論
+    color: "#2ECC71"
+    sources:
+      - type: openalex
+        search: '("historical linguistics" OR "language phylogenetics" OR "sound change" OR "cognate detection" OR "comparative method") AND (computational OR Bayesian OR phylogenetic OR quantitative)'
+      - type: arxiv
+        query: 'abs:"historical linguistics" OR abs:"sound change" OR abs:"cognate detection" OR abs:"proto-language" OR abs:"language phylogeny"'
+    exclude:
+      - machine translation
