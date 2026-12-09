@@ -1,0 +1,25 @@
+name: 検索式の下見
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: 下見の計画ファイル
+        default: tools/probe.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python tools/probe.py "${{ inputs.plan }}"
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
