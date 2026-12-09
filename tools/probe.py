@@ -147,6 +147,16 @@ def main():
             print(f"\n[{group}]")
             for e in entries:
                 probe_journal(str(e))
+    for f in plan.get("raw_counts") or []:
+        try:
+            print(f"件数 {oa('/works', filter=f, per_page=1)['meta']['count']:>9} | {f}")
+        except Exception as ex:
+            print(f"失敗 | {f} | {ex}")
+    for q in plan.get("search_counts") or []:
+        try:
+            print(f"件数 {oa('/works', search=q, per_page=1)['meta']['count']:>9} | search={q}")
+        except Exception as ex:
+            print(f"失敗 | search={q} | {ex}")
     for name, spec in (plan.get("openalex") or {}).items():
         if isinstance(spec, str):
             spec = {"search": spec}

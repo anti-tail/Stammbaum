@@ -1,146 +1,27 @@
-# tools/probe.py に読ませる下見の計画（3回目）
-years: 2
-openalex:
-  日琉_A_主題:
-    search: (Japonic OR Ryukyuan OR "Old Japanese" OR "Middle Japanese" OR "Proto-Japonic" OR "Proto-Japanese" OR "Proto-Ryukyuan" OR Okinawan OR Amami OR Miyako OR Yaeyama OR Yonaguni OR Hachijo OR "Japanese dialects" OR "Japanese accent" OR "Japanese pitch accent")
-    filter: primary_topic.id:T12768|T13156|T13122
-  日琉_B_除外+歴史語:
-    search: (Japonic OR Ryukyuan OR "Old Japanese" OR "Middle Japanese" OR "Proto-Japonic" OR "Proto-Japanese" OR "Proto-Ryukyuan" OR Okinawan OR Amami OR Miyako OR Yaeyama OR Yonaguni OR Hachijo OR "Japanese dialects" OR "Japanese accent" OR "Japanese pitch accent") AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  日琉_C_現代語名+厳しい歴史語:
-    search: Japanese AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  朝鮮_A_主題:
-    search: (Koreanic OR "Middle Korean" OR "Old Korean" OR "Proto-Korean" OR "Proto-Koreanic" OR Jeju OR "Korean dialects")
-    filter: primary_topic.id:T12768|T13156|T13122
-  朝鮮_B_除外+歴史語:
-    search: (Koreanic OR "Middle Korean" OR "Old Korean" OR "Proto-Korean" OR "Proto-Koreanic" OR Jeju OR "Korean dialects") AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  朝鮮_C_現代語名+厳しい歴史語:
-    search: Korean AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  シナ・チベット_A_主題:
-    search: ("Sino-Tibetan" OR "Tibeto-Burman" OR "Trans-Himalayan" OR Sinitic OR "Old Chinese" OR "Middle Chinese" OR "Chinese dialects" OR "Old Tibetan" OR Tangut OR "Kuki-Chin" OR Qiangic OR "Lolo-Burmese" OR Bodish OR Kiranti)
-    filter: primary_topic.id:T12768|T13156|T13122
-  シナ・チベット_B_除外+歴史語:
-    search: ("Sino-Tibetan" OR "Tibeto-Burman" OR "Trans-Himalayan" OR Sinitic OR "Old Chinese" OR "Middle Chinese" OR "Chinese dialects" OR "Old Tibetan" OR Tangut OR "Kuki-Chin" OR Qiangic OR "Lolo-Burmese" OR Bodish OR Kiranti) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  シナ・チベット_C_現代語名+厳しい歴史語:
-    search: (Chinese OR Tibetan OR Burmese) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  東南アジア大陸部_A_主題:
-    search: (Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR Aslian OR Bahnaric OR Katuic OR "Kra-Dai" OR "Tai-Kadai" OR "Proto-Tai" OR Kam-Tai OR "Hmong-Mien" OR "Miao-Yao")
-    filter: primary_topic.id:T12768|T13156|T13122
-  東南アジア大陸部_B_除外+歴史語:
-    search: (Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR Aslian OR Bahnaric OR Katuic OR "Kra-Dai" OR "Tai-Kadai" OR "Proto-Tai" OR Kam-Tai OR "Hmong-Mien" OR "Miao-Yao") AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  東南アジア大陸部_C_現代語名+厳しい歴史語:
-    search: (Vietnamese OR Khmer OR Thai OR Lao OR Hmong) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  オーストロネシア_A_主題:
-    search: (Austronesian OR "Malayo-Polynesian" OR "Proto-Austronesian" OR "Proto-Oceanic" OR "Oceanic languages" OR Polynesian OR Formosan OR "Philippine languages" OR Malagasy)
-    filter: primary_topic.id:T12768|T13156|T13122
-  オーストロネシア_B_除外+歴史語:
-    search: (Austronesian OR "Malayo-Polynesian" OR "Proto-Austronesian" OR "Proto-Oceanic" OR "Oceanic languages" OR Polynesian OR Formosan OR "Philippine languages" OR Malagasy) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  オーストロネシア_C_現代語名+厳しい歴史語:
-    search: (Malay OR Indonesian OR Javanese OR Tagalog OR Hawaiian OR Maori OR Fijian) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  アフロ・アジア_A_主題:
-    search: (Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Cushitic OR Chadic OR Omotic OR Egyptian OR Coptic OR Akkadian OR Ugaritic OR "Biblical Hebrew" OR "Classical Arabic" OR "Old Aramaic" OR Ge'ez)
-    filter: primary_topic.id:T12768|T13156|T13122
-  アフロ・アジア_B_除外+歴史語:
-    search: (Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Cushitic OR Chadic OR Omotic OR Egyptian OR Coptic OR Akkadian OR Ugaritic OR "Biblical Hebrew" OR "Classical Arabic" OR "Old Aramaic" OR Ge'ez) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  アフロ・アジア_C_現代語名+厳しい歴史語:
-    search: (Arabic OR Hebrew OR Amharic OR Hausa OR Somali OR Aramaic) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  北東アジア諸語_A_主題:
-    search: (Ainu OR Nivkh OR Gilyak OR Yukaghir OR "Chukotko-Kamchatkan" OR Chukchi OR Itelmen OR Koryak OR Yeniseian OR "Eskimo-Aleut" OR Yupik OR Aleut)
-    filter: primary_topic.id:T12768|T13156|T13122
-  北東アジア諸語_B_除外+歴史語:
-    search: (Ainu OR Nivkh OR Gilyak OR Yukaghir OR "Chukotko-Kamchatkan" OR Chukchi OR Itelmen OR Koryak OR Yeniseian OR "Eskimo-Aleut" OR Yupik OR Aleut) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  その他_A_主題:
-    search: (Kartvelian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR Dravidian OR Brahui OR Burushaski OR Basque OR Sumerian OR Elamite OR Hurrian OR Urartian OR Etruscan OR "language isolate")
-    filter: primary_topic.id:T12768|T13156|T13122
-  その他_B_除外+歴史語:
-    search: (Kartvelian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR Dravidian OR Brahui OR Burushaski OR Basque OR Sumerian OR Elamite OR Hurrian OR Urartian OR Etruscan OR "language isolate") AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  その他_C_現代語名+厳しい歴史語:
-    search: (Georgian OR Tamil OR Telugu OR Kannada OR Malayalam) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  印欧_A_主題:
-    search: ("Indo-European" OR Anatolian OR Hittite OR Luwian OR Tocharian OR Vedic OR Avestan OR "Indo-Iranian" OR Mycenaean OR "Proto-Germanic" OR "Proto-Celtic" OR "Proto-Italic" OR "Proto-Slavic" OR "Balto-Slavic")
-    filter: primary_topic.id:T12768|T13156|T13122
-  印欧_B_除外+歴史語:
-    search: ("Indo-European" OR Anatolian OR Hittite OR Luwian OR Tocharian OR Vedic OR Avestan OR "Indo-Iranian" OR Mycenaean OR "Proto-Germanic" OR "Proto-Celtic" OR "Proto-Italic" OR "Proto-Slavic" OR "Balto-Slavic") AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  ウラル_A_主題:
-    search: (Uralic OR "Finno-Ugric" OR Samoyedic OR Finnic OR Saami OR Sami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty OR "Proto-Uralic")
-    filter: primary_topic.id:T12768|T13156|T13122
-  ウラル_B_除外+歴史語:
-    search: (Uralic OR "Finno-Ugric" OR Samoyedic OR Finnic OR Saami OR Sami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty OR "Proto-Uralic") AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  ウラル_C_現代語名+厳しい歴史語:
-    search: (Hungarian OR Finnish OR Estonian) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  テュルク・モンゴル・ツングース_A_主題:
-    search: (Turkic OR Mongolic OR Tungusic OR Altaic OR Transeurasian OR Chuvash OR Khitan OR Manchu OR Jurchen OR Evenki OR "Old Turkic" OR "Middle Mongol" OR "Old Uyghur")
-    filter: primary_topic.id:T12768|T13156|T13122
-  テュルク・モンゴル・ツングース_B_除外+歴史語:
-    search: (Turkic OR Mongolic OR Tungusic OR Altaic OR Transeurasian OR Chuvash OR Khitan OR Manchu OR Jurchen OR Evenki OR "Old Turkic" OR "Middle Mongol" OR "Old Uyghur") AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  アフリカ_A_主題:
-    search: ("Niger-Congo" OR "Atlantic-Congo" OR Bantu OR "Nilo-Saharan" OR Nilotic OR Mande OR Khoisan OR "Khoe-Kwadi" OR Kxa OR Tuu OR Gur OR Kwa OR Songhay OR Ubangian OR "Benue-Congo")
-    filter: primary_topic.id:T12768|T13156|T13122
-  アフリカ_B_除外+歴史語:
-    search: ("Niger-Congo" OR "Atlantic-Congo" OR Bantu OR "Nilo-Saharan" OR Nilotic OR Mande OR Khoisan OR "Khoe-Kwadi" OR Kxa OR Tuu OR Gur OR Kwa OR Songhay OR Ubangian OR "Benue-Congo") AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  アメリカ_A_主題:
-    search: ("Uto-Aztecan" OR Mayan OR Algonquian OR Athabaskan OR "Na-Dene" OR Siouan OR Iroquoian OR Arawakan OR Tupian OR "Tupi-Guarani" OR Quechuan OR Aymaran OR "Oto-Manguean" OR Salishan OR Cariban OR Panoan OR "Macro-Je" OR Tukanoan OR Mixe-Zoque OR Totozoquean OR Wakashan)
-    filter: primary_topic.id:T12768|T13156|T13122
-  アメリカ_B_除外+歴史語:
-    search: ("Uto-Aztecan" OR Mayan OR Algonquian OR Athabaskan OR "Na-Dene" OR Siouan OR Iroquoian OR Arawakan OR Tupian OR "Tupi-Guarani" OR Quechuan OR Aymaran OR "Oto-Manguean" OR Salishan OR Cariban OR Panoan OR "Macro-Je" OR Tukanoan OR Mixe-Zoque OR Totozoquean OR Wakashan) AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  パプア・オーストラリア_A_主題:
-    search: (Papuan OR "Trans-New Guinea" OR "Pama-Nyungan" OR "Australian languages" OR "Aboriginal languages" OR "non-Pama-Nyungan" OR "languages of New Guinea")
-    filter: primary_topic.id:T12768|T13156|T13122
-  パプア・オーストラリア_B_除外+歴史語:
-    search: (Papuan OR "Trans-New Guinea" OR "Pama-Nyungan" OR "Australian languages" OR "Aboriginal languages" OR "non-Pama-Nyungan" OR "languages of New Guinea") AND (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  文法化_主題:
-    search: grammaticalization OR grammaticalisation OR "historical syntax" OR "diachronic syntax" OR "syntactic change" OR constructionalization OR "morphosyntactic change"
-    filter: primary_topic.id:T12768|T13156|T13122
-  意味変化_主題:
-    search: '"semantic change" OR "lexical semantic change" OR "semantic shift" OR "historical lexicology" OR "lexical replacement" OR "historical semantics"'
-    filter: primary_topic.id:T12768|T13156|T13122
-  言語接触_主題:
-    search: '"language contact" OR loanword OR loanwords OR "lexical borrowing" OR "areal linguistics" OR "linguistic area" OR Sprachbund OR substrate OR "contact-induced"'
-    filter: primary_topic.id:T12768|T13156|T13122
-  言語先史_主題:
-    search: '"linguistic prehistory" OR "linguistic palaeontology" OR "linguistic paleontology" OR archaeolinguistics OR "language dispersal" OR "linguistic homeland" OR Urheimat OR "language and archaeology" OR "language and genes" OR "ancient DNA" OR homeland OR "population history"'
-    filter: primary_topic.id:T12768|T13156|T13122
-  音変化_除外:
-    search: '"sound change" OR "historical phonology" OR "phonological change" OR tonogenesis OR "chain shift" OR "sound correspondence" OR "sound correspondences" OR "accent history" OR "historical accentology" OR "sound law"'
-    filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542
-  総合主要誌_一般誌の歴史論文:
-    search: (etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")
-    filter: primary_location.source.id:S176347361|S52388535|S197342720|S97247071|S201165654|S4210219409
-jstage:
-- field: cdjournal
-  keyword: hlj
-- field: cdjournal+text
-  keyword: gengo+祖語
-- field: cdjournal+text
-  keyword: nihongonokenkyu+史的
-- field: cdjournal+text
-  keyword: koreanlinguistics+中期朝鮮語
-- field: cdjournal+text
-  keyword: chuugokugogaku+中古音
-- field: text
-  keyword: 琉球諸語
-- field: text
-  keyword: 朝鮮語史
-- field: text
-  keyword: アイヌ語 語源
+# 語句検索の確認
+raw_counts:
+- title.search:linguistics
+- title.search:areal
+- title.search:areal linguistics
+- title.search:"areal linguistics"
+- title.search:areal AND linguistics
+- title.search:"language contact"
+- title.search:language contact
+- title.search:language AND contact
+- title_and_abstract.search:"language contact"
+- title_and_abstract.search:language contact
+- title_and_abstract.search:language AND contact
+- title.search:grammaticalization
+- title.search:grammatical
+- title.search:"grammaticalization"
+- title.search:older
+- title.search:"Old Japanese"
+- title.search:Old Japanese
+- title.search.no_stem:grammaticalization
+- title.search.no_stem:"language contact"
+- title_and_abstract.search.no_stem:"language contact"
+- display_name.search:"language contact"
+search_counts:
+- '"language contact"'
+- language contact
+- language AND contact
