@@ -1,133 +1,143 @@
 # Stammbaum
 
-**English** | [日本語](#日本語)
+[English](#english) | **日本語**
 
-A Discord bot that posts new papers in historical linguistics, sorted into channels by language family or topic — like a Google Scholar Alert, but one branch of the family tree per channel.
+歴史言語学の新着論文を、語族やテーマごとに Discord のチャンネルへ振り分けて流す bot です。
+GitHub Actions で1日1回動くので、サーバーの管理も費用も要りません。
 
-It runs on GitHub Actions once a day, so there is no server to keep up and nothing to pay for.
+取得元
 
-Sources:
+- **OpenAlex**：世界中の雑誌論文と論文集の章
+- **J-STAGE**：国内の言語学誌（『歴史言語学』『言語研究』『音声研究』『日本語の研究』など）
+- **arXiv**：計量・系統の方法論のプレプリント
 
-- **OpenAlex** — journal articles worldwide; searched with a query per channel, or by a list of journals
-- **J-STAGE** — Japanese journals, searched with Japanese keywords
-- **arXiv** — preprints (useful for computational and phylogenetic methods)
+## チャンネル
 
-The default `config.yaml` has channels for leading journals (Diachronica, Journal of Historical Linguistics, …), Indo-European, Japonic and Koreanic, Turkic–Mongolic–Tungusic–Nivkh–Ainu, Sinitic and Sino-Tibetan, and computational methods. Edit it freely; nothing in the code is specific to historical linguistics.
+語族の区分と名前は Glottolog に合わせています。Webhook を登録したチャンネルだけが動き、登録していないものは飛ばされます。必要なものだけ選んでください。
 
-## Setup (about 15 minutes)
+| id | 名前 |
+|---|---|
+| `journals` | 歴史言語学の主要誌（Diachronica、Journal of Historical Linguistics、Language Dynamics and Change、Journal of Historical Syntax、Journal of Language Relationship、Transactions of the Philological Society、Journal of Historical Sociolinguistics、『歴史言語学』の全論文と、一般言語学誌の歴史的な論文） |
+| `indo-european` | 印欧語族 |
+| `uralic` | ウラル語族 |
+| `turkic-mongolic-tungusic` | テュルク・モンゴル・ツングース語族 |
+| `japonic` | 日琉語族 |
+| `koreanic` | 朝鮮語族 |
+| `northeast-asia` | アイヌ語・ニヴフ語と北東アジアの諸語 |
+| `sino-tibetan` | シナ・チベット語族 |
+| `mainland-southeast-asia` | オーストロアジア・タイ・カダイ・ミャオ・ヤオ語族 |
+| `austronesian` | オーストロネシア語族 |
+| `papua-australia` | パプア・オーストラリアの諸語族 |
+| `afroasiatic` | アフロ・アジア語族 |
+| `africa` | アフリカの諸語族（アフロ・アジア語族以外） |
+| `americas` | 南北アメリカの諸語族 |
+| `other-families` | コーカサス・ドラヴィダ・孤立した言語・古代語 |
+| `long-range` | 大語族仮説と遠い系統関係 |
+| `methods` | 計量・系統の方法論 |
+| `sound-change` | 音変化・音韻史・アクセント史 |
+| `grammatical-change` | 文法化・形態統語の変化 |
+| `semantic-change` | 意味変化・語彙史・語源 |
+| `contact` | 言語接触・借用 |
+| `prehistory` | 言語先史（言語と考古・遺伝） |
 
-1. **Create a repository from this one.** Fork it, or copy the files into a new repository. Private repositories work too and stay within the free Actions quota.
-2. **Create a Discord webhook for each channel.** Channel settings → Integrations → Webhooks → New Webhook, then copy the URL.
-3. **Get an OpenAlex API key.** Create a free account at openalex.org and copy the key from openalex.org/settings/api. The free daily allowance is more than enough.
-4. **Add two repository secrets** (Settings → Secrets and variables → Actions):
-   - `OPENALEX_API_KEY` — the key from step 3
-   - `DISCORD_WEBHOOKS` — a JSON object mapping each channel `id` in `config.yaml` to its webhook URL:
+語族のチャンネルは、おおむね次の4つを合わせて拾います。
+
+1. 語族・語派・古い段階の名前で引き、OpenAlex の主題分類が歴史言語学のものに限ったもの
+2. 語族名や現代語の名前と、歴史言語学の語（etymology、diachronic、proto など）を組み合わせて引いたもの
+3. その語族の専門誌の全論文、または専門誌の中の歴史的な論文
+4. J-STAGE の言語学誌の論文（日琉・朝鮮・北東アジア・シナ＝チベット）
+
+## 準備（15分ほど）
+
+1. **このリポジトリをもとに自分のリポジトリを作る**
+   フォークするか、ファイルを新しいリポジトリにコピーします。非公開のリポジトリでも Actions の無料枠に収まります。フォークした場合は、Actions タブでワークフローを有効にしてください。
+2. **使うチャンネルごとに Discord の Webhook を作る**
+   チャンネルの設定 → 連携サービス → ウェブフック → 新しいウェブフック、と進み、URL をコピーします。
+3. **OpenAlex の API キーを取る**
+   openalex.org で無料アカウントを作り、openalex.org/settings/api のキーをコピーします。1日の無料枠で足ります。
+4. **Secret を2つ登録する**（Settings → Secrets and variables → Actions）
+   - `OPENALEX_API_KEY`：手順3のキー
+   - `DISCORD_WEBHOOKS`：チャンネルの id と Webhook URL の対応
 
      ```json
      {
        "journals": "https://discord.com/api/webhooks/…",
-       "indo-european": "https://discord.com/api/webhooks/…",
-       "japonic-koreanic": "https://discord.com/api/webhooks/…"
+       "japonic": "https://discord.com/api/webhooks/…",
+       "sound-change": "https://discord.com/api/webhooks/…"
      }
      ```
 
-     Channels without a webhook are skipped.
-5. **Run it once by hand.** Actions → Stammbaum → Run workflow. On the first run each channel gets a short notice and the five newest papers; everything older is marked as seen. After that it runs every morning at 07:17 JST and posts only new papers.
+5. **一度手動で動かす**
+   Actions → Stammbaum → Run workflow を押します。1回目は各チャンネルに案内文と最新の5件だけが流れ、それより前の論文は既読として記録されます。以後は毎朝 7:17 に、新しく出た論文だけが流れます。
 
-If you forked the repository, enable workflows on the Actions tab first; GitHub turns them off on forks.
+## 投稿せずに結果を確かめる
 
-## Configuration
+Run workflow を押すときに「投稿せずに結果をログに出すだけにする」にチェックを入れると、各チャンネルにどんな論文が流れるかがログに出ます。既読の記録は変わりません。検索式を変えたあとの確認に使ってください。
 
-Everything lives in `config.yaml`.
+検索式や雑誌を一から選び直したいときは、Actions の「検索式の下見」を使います。`tools/probe.yaml` に書いた検索式ごとに、件数・掲載の多い雑誌・主題分類・最近の題名が出ます。雑誌名や ISSN を書けば、OpenAlex 上のどの雑誌に当たるかも確かめられます。
 
-| Key | Meaning |
-|---|---|
-| `settings.lookback_days` | How far back to look each run (already-posted papers are skipped) |
-| `settings.max_posts_per_run` | Maximum posts per channel per run |
-| `channels[].id` | Name used in `DISCORD_WEBHOOKS` |
-| `channels[].sources` | One or more of the sources below |
-| `channels[].exclude` | Regular expressions; matching papers are dropped |
+## 設定（config.yaml）
 
-Source types:
+- `settings.lookback_days`：毎回どれだけ前の論文まで見るか。投稿済みのものは除かれます
+- `settings.max_posts_per_run`：1回の実行で1チャンネルに流す上限
+- `settings.terms`：検索式の部品。検索式の中に `${hist}` のように書くと置き換わります
+- `settings.exclude`：どのチャンネルでも流さない論文（題名か抄録に当たる正規表現）
+- `channels[].exclude`：そのチャンネルだけで流さない論文
 
-- `openalex` with `search:` — searches titles and abstracts. Supports `AND`, `OR`, `NOT`, parentheses and `"quoted phrases"`; commas are not allowed. Add `fulltext: true` to search full text instead.
-- `openalex` with `journals:` — a list of journal names. Their OpenAlex IDs are looked up on the first run and cached in `state/journals.json`; a warning is logged if no exact match is found.
-- `jstage` with `keywords:` — each keyword is searched separately. `field:` selects `text` (default, full text), `article` (title), `abst` (abstract) or `keyword`.
-- `arxiv` with `query:` — an arXiv API query such as `abs:"sound change"`.
+OpenAlex の取得元
 
-To check results without posting:
+- `search:`：題名と抄録を検索します。`in: title` を付けると題名だけを検索します
+- `title:`：題名にかける追加の条件
+- `filter:`：OpenAlex の絞り込み。`${linguistics}`（言語学の分野に限り、語学教育・翻訳などを除く）と `${histling}`（主題分類が歴史言語学のものに限る）を用意しています
+- `journals:`：雑誌名か ISSN の一覧。`search:` と組み合わせると、その雑誌の中だけを検索します
 
-```sh
-pip install -r requirements.txt
-OPENALEX_API_KEY=… python watch.py --dry-run --only japonic-koreanic
-```
+J-STAGE の取得元
 
-## Notes
+- `queries:`：検索条件の一覧。`{text: 日琉祖語}`（全文）、`{article: アイヌ語}`（題名）、`{cdjournal: hlj}`（誌コード）などを書きます
+- `only_venues:`：この一覧にある雑誌の論文だけを流します
 
-- Posted papers are recorded in `state/seen.json`, which the workflow commits after each run. Deleting a channel's entry makes it start over as a first run.
-- If one source fails, the others still run; the workflow is then marked as failed so GitHub notifies you by email.
-- GitHub may pause scheduled workflows in repositories with no activity for a long time. If that happens, re-enable it on the Actions tab.
+### OpenAlex の検索で気をつけること
 
-## License
+下見で次のことがわかっています。
+
+- 語幹で照合されるので、grammaticalization と grammatical、Koreanic と Korean、Japonic と Japan は区別されません
+- `areal` のように検索で無視される語があります。`"areal linguistics"` と書くと linguistics だけの検索になり、言語学の論文がすべて当たってしまいます
+- 引用符で囲んだ語句は、ほかの場合はおおむね語句として扱われます
+
+## 補足
+
+- 投稿済みの論文は `state/seen.json` に記録され、実行のたびに自動でコミットされます
+- 取得元の1つが失敗しても、ほかはそのまま続きます。失敗があると実行が失敗の表示になり、GitHub からメールが届きます
+- 長いあいだ動きのないリポジトリでは、GitHub が定期実行を止めることがあります。止まっていたら Actions タブから有効に戻してください
+
+## ライセンス
 
 MIT
 
 ---
 
-## 日本語
+## English
 
-歴史言語学の新着論文を、語族やトピックごとに Discord のチャンネルへ振り分けて投稿する bot です。Google Scholar Alert のようなものを、系統樹の枝ごとにチャンネルを分けて受け取れます。
+A Discord bot that posts new papers in historical linguistics, sorted into channels by language family (following Glottolog) and by theme. It runs once a day on GitHub Actions, so there is no server to keep up and nothing to pay for.
 
-GitHub Actions で1日1回動くので、サーバーの管理も費用も要りません。
+Sources: OpenAlex (journals and book chapters worldwide), J-STAGE (Japanese linguistics journals) and arXiv (computational methods).
 
-取得元
+Channels: leading journals, 15 language-family channels (Indo-European, Uralic, Turkic–Mongolic–Tungusic, Japonic, Koreanic, Ainu/Nivkh and Northeast Asia, Sino-Tibetan, mainland Southeast Asia, Austronesian, Papua–Australia, Afroasiatic, other African families, the Americas, Caucasus/Dravidian/isolates/ancient languages, long-range proposals) and 6 themes (methods, sound change, grammatical change, semantic change and etymology, contact, linguistic prehistory). Only channels with a registered webhook are run.
 
-- **OpenAlex**：世界中の雑誌論文。チャンネルごとの検索式か、雑誌名の一覧で探します
-- **J-STAGE**：国内の雑誌論文。日本語のキーワードで探します
-- **arXiv**：プレプリント。計量・系統の方法論の論文に向いています
+### Setup
 
-最初から入っている `config.yaml` には、主要誌（Diachronica、Journal of Historical Linguistics など）、印欧語、日琉・朝鮮語、テュルク・モンゴル・ツングース・ニヴフ・アイヌ、漢語・シナ＝チベット、計量・系統の方法論のチャンネルがあります。自由に書き換えてください。コードには歴史言語学に固有の部分はないので、ほかの分野にも使えます。
+1. Fork this repository or copy it into a new one (private repositories stay within the free Actions quota). Enable workflows on the Actions tab if you forked.
+2. Create a Discord webhook for each channel you want.
+3. Get a free OpenAlex API key at openalex.org/settings/api.
+4. Add repository secrets `OPENALEX_API_KEY` and `DISCORD_WEBHOOKS` (a JSON object mapping channel ids in `config.yaml` to webhook URLs).
+5. Run the workflow once by hand (Actions → Stammbaum → Run workflow). The first run posts a notice and the five newest papers per channel; after that it posts only new papers every day at 22:17 UTC.
 
-### 準備（15分ほど）
+Tick “dry run” when starting the workflow to see what each channel would receive without posting. The “検索式の下見” (probe) workflow prints counts, top venues, topics and recent titles for queries listed in `tools/probe.yaml`.
 
-1. **このリポジトリをもとに自分のリポジトリを作る**
-   フォークするか、ファイルを新しいリポジトリにコピーします。非公開のリポジトリでも、Actions の無料枠に収まります。
-2. **チャンネルごとに Discord の Webhook を作る**
-   チャンネルの設定 → 連携サービス → ウェブフック → 新しいウェブフック、と進み、URL をコピーします。
-3. **OpenAlex の API キーを取る**
-   openalex.org で無料アカウントを作り、openalex.org/settings/api にあるキーをコピーします。1日の無料枠で十分足ります。
-4. **Secret を2つ登録する**（Settings → Secrets and variables → Actions）
-   - `OPENALEX_API_KEY`：手順3のキー
-   - `DISCORD_WEBHOOKS`：`config.yaml` のチャンネル `id` と Webhook URL の対応を、上の英語版の例と同じ JSON で書きます。Webhook を登録していないチャンネルは飛ばされます。
-5. **一度手動で動かす**
-   Actions → Stammbaum → Run workflow を押します。1回目は各チャンネルに案内文と最新の5件だけが流れ、それより前の論文は既読として記録されます。以後は毎朝 7:17 に、新しく出た論文だけが流れます。
+### OpenAlex search pitfalls
 
-フォークした場合は、先に Actions タブでワークフローを有効にしてください。フォーク先では GitHub が初めは止めています。
+Matching is stemmed (grammaticalization = grammatical, Koreanic = Korean, Japonic = Japan), and some words such as *areal* are ignored, so `"areal linguistics"` matches every title containing *linguistics*. Quoted phrases otherwise behave as phrases.
 
-### 設定
-
-すべて `config.yaml` で設定します。
-
-- `settings.lookback_days`：毎回どれだけ前の論文まで見るか（投稿済みのものは除きます）
-- `settings.max_posts_per_run`：1回の実行で1チャンネルに流す上限
-- `channels[].id`：`DISCORD_WEBHOOKS` で使う名前
-- `channels[].exclude`：正規表現。題名や抄録が当たる論文は流しません
-
-取得元の書き方
-
-- `openalex` と `search:`：題名と抄録を検索します。`AND` `OR` `NOT`、かっこ、`"…"` による語句検索が使えます。カンマは使えません。`fulltext: true` を付けると全文検索になります
-- `openalex` と `journals:`：雑誌名を並べます。初回に OpenAlex 上の ID を調べて `state/journals.json` に保存し、完全に一致する誌名がなかった場合はログに注意を出します
-- `jstage` と `keywords:`：語を1つずつ検索します。`field:` で `text`（全文、標準）、`article`（題名）、`abst`（抄録）、`keyword` を選べます
-- `arxiv` と `query:`：`abs:"sound change"` のような arXiv API の検索式を書きます
-
-投稿せずに結果だけ確かめたいときは、`--dry-run` を付けて実行します（英語版のコマンド例を参照）。
-
-### 補足
-
-- 投稿済みの論文は `state/seen.json` に記録され、実行のたびにワークフローが自動でコミットします。あるチャンネルの記録を消すと、そのチャンネルは初回の扱いに戻ります
-- 取得元の1つが落ちても、ほかの取得元はそのまま続けます。そのときは実行が失敗の表示になり、GitHub からメールが届きます
-- 長いあいだ動きのないリポジトリでは、GitHub が定期実行を止めることがあります。止まっていたら Actions タブから有効に戻してください
-
-### ライセンス
+### License
 
 MIT
