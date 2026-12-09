@@ -63,7 +63,7 @@ def probe_openalex(name, q, extra_filter, years):
     print("分野の上位: " + "; ".join(f"{t['key_display_name']} [{t['key'].rsplit('/', 1)[-1]}] ({t['count']})" for t in subs))
     topics = oa("/works", filter=f_all, group_by="primary_topic.id")["group_by"][:6]
     print("主題分類の上位: " + "; ".join(f"{t['key_display_name']} [{t['key'].rsplit('/', 1)[-1]}] ({t['count']})" for t in topics))
-    sample = oa("/works", filter=f_recent, sort="publication_date:desc", per_page=12)["results"]
+    sample = oa("/works", filter=f_recent, sort="publication_date:desc", per_page=10)["results"]
     for w in sample:
         src = ((w.get("primary_location") or {}).get("source") or {}).get("display_name") or "-"
         print(f"  - {w.get('publication_date')} | {short(w.get('display_name'))} | {short(src, 40)}")
