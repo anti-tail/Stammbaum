@@ -1,66 +1,424 @@
-# 監視の設定。チャンネルを足すときは channels に1ブロック加え、
-# 同じ id で Discord の Webhook URL を GitHub の Secret に登録する。
+# Stammbaum の設定
+#
+# チャンネルを使うには、同じ id で Discord の Webhook URL を Secret の DISCORD_WEBHOOKS に登録する。
+# 登録していないチャンネルは飛ばされるので、要らないものは消さずに放っておいてかまわない。
+#
+# 語族の区分と名前は Glottolog に合わせた。検索式と雑誌は、OpenAlex で実際に引いた結果
+# （tools/probe.py の下見）を見て選んでいる。
 
 settings:
-  lookback_days: 30        # 何日前までに出た論文を見るか（既読は自動で除く）
+  lookback_days: 60        # 何日前までに出た論文を見るか（投稿済みのものは自動で除く）
   max_posts_per_run: 15    # 1回の実行で1チャンネルに流す上限
   bot_name: Stammbaum
   mailto: ""               # 連絡先メール（任意）
 
+  # 検索式と絞り込みの部品。検索式の中で ${hist} のように書くと、ここの中身に置き換わる。
+  terms:
+    # 歴史言語学の論文に出てくる語（厳しめ）。現代語の名前と組み合わせるときに使う
+    hist: '(etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")'
+    # 同じく広め。専門誌の中から歴史的な論文を拾うときに使う
+    hist_broad: '(etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization OR historical OR "Old")'
+    # 言語学の論文だけに絞る。リポジトリ（Zenodo など）と、語学教育・翻訳・談話分析の分類は除く
+    linguistics: 'primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542'
+    # OpenAlex の主題分類が「Linguistics and language evolution」か「Historical Linguistics and Language Studies」の論文だけに絞る
+    histling: 'primary_topic.id:T12768|T13156,primary_location.source.type:journal|book series|ebook platform|conference'
+
 channels:
-  # 主要誌の新着をまとめて流す
+
+  # ───────── 総合 ─────────
+
   - id: journals
-    name: 主要誌の新着
+    name: 歴史言語学の主要誌
     color: "#5865F2"
     sources:
-      - type: openalex
+      - name: 歴史言語学の専門誌（全論文）
+        type: openalex
         journals:
           - Diachronica
           - Journal of Historical Linguistics
           - Language Dynamics and Change
-          - Folia Linguistica Historica
-          - Indogermanische Forschungen
+          - Journal of Historical Syntax
+          - 2219-4029                 # Journal of Language Relationship（Вопросы языкового родства）
           - Transactions of the Philological Society
+          - Journal of Historical Sociolinguistics
+      - name: 一般言語学誌の歴史的な論文
+        type: openalex
+        journals:
+          - Language
+          - Folia Linguistica
+          - Studies in Language
+          - Linguistic Typology
+          - Journal of Language Contact
+          - Journal of Language Evolution
+        search: '${hist}'
+      - name: 『歴史言語学』（日本歴史言語学会）
+        type: jstage
+        queries:
+          - {cdjournal: hlj}
+
+  # ───────── 語族 ─────────
 
   - id: indo-european
-    name: 印欧語
+    name: 印欧語族
     color: "#E67E22"
     sources:
-      - type: openalex
-        search: '("Indo-European" OR "Proto-Indo-European" OR Anatolian OR Tocharian) AND (etymology OR reconstruction OR "sound change" OR laryngeal OR phylogeny OR diachronic)'
+      - name: 主題分類
+        type: openalex
+        search: '("Indo-European" OR Anatolian OR Hittite OR Luwian OR Lycian OR Tocharian OR Vedic OR Avestan OR "Indo-Iranian" OR Mycenaean OR "Proto-Germanic" OR "Proto-Celtic" OR "Proto-Italic" OR "Proto-Slavic" OR "Balto-Slavic" OR "Proto-Indo-Aryan")'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '("Indo-European" OR Anatolian OR Hittite OR Luwian OR Tocharian OR Vedic OR Avestan OR "Indo-Iranian" OR Mycenaean OR "Proto-Germanic" OR "Proto-Celtic" OR "Proto-Italic" OR "Proto-Slavic" OR "Balto-Slavic") AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（全論文）
+        type: openalex
+        journals: [Indogermanische Forschungen, Indo-European Linguistics, Die Sprache]
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [Glotta, Baltistica, Journal of Celtic Linguistics, Journal of Latin Linguistics, Journal of Greek Linguistics, Journal of Germanic Linguistics, Journal of Slavic Linguistics]
+        search: '${hist_broad}'
 
-  - id: japonic-koreanic
-    name: 日琉・朝鮮語
-    color: "#E74C3C"
+  - id: uralic
+    name: ウラル語族
+    color: "#3498DB"
     sources:
-      - type: openalex
-        search: '(Japonic OR Ryukyuan OR "Old Japanese" OR "Proto-Japonic" OR Koreanic OR "Middle Korean" OR "Old Korean") AND (historical OR reconstruction OR accent OR etymology OR diachronic OR proto)'
-      - type: jstage
-        keywords: [日琉祖語, 琉球祖語, アクセント史, 上代日本語, 中期朝鮮語]
+      - name: 主題分類
+        type: openalex
+        search: '(Uralic OR "Finno-Ugric" OR Samoyedic OR Finnic OR Saami OR Sami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty OR "Proto-Uralic")'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Uralic OR "Finno-Ugric" OR Samoyedic OR Finnic OR Saami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty OR Hungarian OR Finnish OR Estonian) AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（全論文）
+        type: openalex
+        journals:
+          - Finnisch-Ugrische Forschungen
+          - 1798-2987                 # Journal de la Société Finno-Ougrienne
+          - Linguistica Uralica
+          - Nyelvtudományi Közlemények
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals:
+          - 2228-1339                 # Journal of Estonian and Finno-Ugric Linguistics
+          - Folia Uralica Debreceniensia
+          - Bulletin of Ugric Studies
+        search: '${hist_broad}'
 
-  - id: transeurasian
-    name: テュルク・モンゴル・ツングース・ニヴフ・アイヌ
+  - id: turkic-mongolic-tungusic
+    name: テュルク・モンゴル・ツングース語族
     color: "#1ABC9C"
     sources:
-      - type: openalex
-        search: '(Turkic OR Mongolic OR Tungusic OR Transeurasian OR Altaic OR Nivkh OR Ainu) AND (historical OR etymology OR reconstruction OR "language contact" OR loanword OR proto)'
+      - name: 主題分類
+        type: openalex
+        search: '(Turkic OR Mongolic OR Tungusic OR Altaic OR Transeurasian OR Chuvash OR Khitan OR Manchu OR Jurchen OR Evenki OR "Old Turkic" OR "Middle Mongol" OR "Old Uyghur")'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Turkic OR Mongolic OR Tungusic OR Altaic OR Transeurasian OR Chuvash OR Khitan OR Manchu OR Jurchen OR Evenki OR "Old Turkic" OR "Middle Mongol" OR "Old Uyghur") AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（全論文）
+        type: openalex
+        journals: [International Journal of Eurasian Linguistics, Altai Hakpo]
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [Turkic Languages, Central Asiatic Journal, Ural-Altaic Studies]
+        search: '${hist_broad}'
 
-  - id: sinitic
-    name: 漢語・シナ＝チベット
+  - id: japonic
+    name: 日琉語族
+    color: "#E74C3C"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '(Japonic OR Ryukyuan OR "Old Japanese" OR "Middle Japanese" OR "Proto-Japonic" OR "Proto-Japanese" OR "Proto-Ryukyuan" OR Okinawan OR Amami OR Miyako OR Yaeyama OR Yonaguni OR Hachijo OR "Japanese dialects" OR "Japanese accent" OR "Japanese pitch accent")'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: 'Japanese AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [Journal of Japanese Linguistics, Japanese/Korean Linguistics, Journal of East Asian Linguistics]
+        search: '${hist_broad}'
+      - name: J-STAGE
+        type: jstage
+        queries:
+          - {text: 日琉祖語}
+          - {text: 琉球祖語}
+          - {text: 琉球諸語}
+          - {text: 上代語}
+          - {text: 上代日本語}
+          - {text: アクセント史}
+          - {text: 音韻史}
+          - {cdjournal: nihongonokenkyu, text: 史的}
+          - {cdjournal: hougen, text: 祖語}
+          - {cdjournal: gengo, text: 祖語}
+
+  - id: koreanic
+    name: 朝鮮語族
+    color: "#C0392B"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '(Koreanic OR "Middle Korean" OR "Old Korean" OR "Proto-Korean" OR "Proto-Koreanic" OR Jeju OR "Korean dialects" OR Korean)'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Korean OR Koreanic) AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [Korean Linguistics, Journal of Korean Linguistics]
+        search: '${hist_broad}'
+      - name: J-STAGE
+        type: jstage
+        queries:
+          - {text: 中期朝鮮語}
+          - {text: 朝鮮語史}
+          - {cdjournal: koreanlinguistics, text: 歴史}
+
+  - id: northeast-asia
+    name: アイヌ語・ニヴフ語と北東アジアの諸語
+    color: "#7F8C8D"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '(Ainu OR Nivkh OR Gilyak OR Yukaghir OR "Chukotko-Kamchatkan" OR Chukchi OR Itelmen OR Koryak OR Yeniseian OR "Eskimo-Aleut" OR Yupik OR Aleut)'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Ainu OR Nivkh OR Gilyak OR Yukaghir OR "Chukotko-Kamchatkan" OR Chukchi OR Itelmen OR Koryak OR Yeniseian OR "Eskimo-Aleut" OR Yupik OR Aleut) AND ${hist}'
+        filter: '${linguistics}'
+      - name: J-STAGE
+        type: jstage
+        queries:
+          - {text: アイヌ語 語源}
+          - {text: アイヌ語 祖語}
+          - {text: ニヴフ語}
+
+  - id: sino-tibetan
+    name: シナ・チベット語族
     color: "#9B59B6"
     sources:
-      - type: openalex
-        search: '("Old Chinese" OR "Middle Chinese" OR "Sino-Tibetan" OR "Proto-Sino-Tibetan") AND (reconstruction OR phonology OR etymology OR historical)'
-      - type: jstage
-        keywords: [上古音, 中古音]
+      - name: 主題分類
+        type: openalex
+        search: '("Sino-Tibetan" OR "Tibeto-Burman" OR "Trans-Himalayan" OR Sinitic OR "Old Chinese" OR "Middle Chinese" OR "Chinese dialects" OR "Old Tibetan" OR Tangut OR "Kuki-Chin" OR Qiangic OR "Lolo-Burmese" OR Bodish OR Kiranti)'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Chinese OR Sinitic OR Tibetan OR Burmese OR "Sino-Tibetan" OR "Tibeto-Burman") AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals:
+          - Journal of Chinese Linguistics
+          - 1960-6028                 # Cahiers de Linguistique Asie Orientale
+          - Language and Linguistics 語言暨語言學
+          - Linguistics of the Tibeto-Burman Area
+          - Himalayan Linguistics
+        search: '${hist_broad}'
+      - name: J-STAGE
+        type: jstage
+        queries:
+          - {cdjournal: chuugokugogaku, text: 中古音}
+          - {cdjournal: chuugokugogaku, text: 上古音}
+          - {text: チベット・ビルマ}
+
+  - id: mainland-southeast-asia
+    name: オーストロアジア・タイ・カダイ・ミャオ・ヤオ語族
+    color: "#16A085"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '(Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR Aslian OR Bahnaric OR Katuic OR "Kra-Dai" OR "Tai-Kadai" OR "Proto-Tai" OR "Hmong-Mien" OR "Miao-Yao" OR Vietnamese OR Khmer OR Thai OR Hmong)'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR "Kra-Dai" OR "Tai-Kadai" OR "Hmong-Mien" OR Vietnamese OR Khmer OR Thai OR Lao OR Hmong) AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [Journal of the Southeast Asian Linguistics Society]
+        search: '${hist_broad}'
+
+  - id: austronesian
+    name: オーストロネシア語族
+    color: "#2980B9"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '(Austronesian OR "Malayo-Polynesian" OR "Proto-Austronesian" OR "Proto-Oceanic" OR "Oceanic languages" OR Polynesian OR Formosan OR "Philippine languages" OR Malagasy OR Malay OR Javanese)'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Austronesian OR "Malayo-Polynesian" OR Polynesian OR Formosan OR Malay OR Indonesian OR Javanese OR Tagalog OR Malagasy OR Hawaiian OR Maori OR Fijian) AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（全論文）
+        type: openalex
+        journals: [Oceanic Linguistics]
+
+  - id: papua-australia
+    name: パプア・オーストラリアの諸語族
+    color: "#D35400"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '(Papuan OR "Trans-New Guinea" OR "Pama-Nyungan" OR "Australian languages" OR "Aboriginal languages" OR "non-Pama-Nyungan" OR "languages of New Guinea")'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Papuan OR "Trans-New Guinea" OR "Pama-Nyungan" OR "Australian languages" OR "Aboriginal languages" OR "non-Pama-Nyungan") AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [Australian Journal of Linguistics]
+        search: '${hist_broad}'
+
+  - id: afroasiatic
+    name: アフロ・アジア語族
+    color: "#F1C40F"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '(Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Cushitic OR Chadic OR Omotic OR Egyptian OR Coptic OR Akkadian OR Ugaritic OR Hebrew OR Aramaic OR Arabic)'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Cushitic OR Chadic OR Omotic OR Egyptian OR Coptic OR Akkadian OR Ugaritic OR "Biblical Hebrew" OR "Classical Arabic" OR Aramaic) AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（全論文）
+        type: openalex
+        journals:
+          - 1877-6930                 # Brill's Journal of Afroasiatic Languages and Linguistics
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [Journal of Semitic Studies, Cambridge Semitic Languages and Cultures]
+        search: '${hist_broad}'
+
+  - id: africa
+    name: アフリカの諸語族（アフロ・アジア語族以外）
+    color: "#27AE60"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '("Niger-Congo" OR "Atlantic-Congo" OR Bantu OR "Nilo-Saharan" OR Nilotic OR Mande OR Khoisan OR "Khoe-Kwadi" OR Kxa OR Tuu OR Gur OR Kwa OR Songhay OR Ubangian OR "Benue-Congo" OR "African languages")'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '("Niger-Congo" OR "Atlantic-Congo" OR Bantu OR "Nilo-Saharan" OR Nilotic OR Mande OR Khoisan OR "Khoe-Kwadi" OR Kxa OR Tuu OR Gur OR Kwa OR Songhay OR Ubangian OR "Benue-Congo") AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [Journal of African Languages and Linguistics, Studies in African Linguistics, "Afrika und Übersee: Sprachen, Kulturen"]
+        search: '${hist_broad}'
+
+  - id: americas
+    name: 南北アメリカの諸語族
+    color: "#8E44AD"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '("Uto-Aztecan" OR Mayan OR Algonquian OR Athabaskan OR "Na-Dene" OR Siouan OR Iroquoian OR Arawakan OR Tupian OR "Tupi-Guarani" OR Quechuan OR Quechua OR Aymaran OR "Oto-Manguean" OR Salishan OR Cariban OR Panoan OR "Macro-Je" OR Tukanoan OR "Mixe-Zoque" OR Wakashan OR Nahuatl OR "indigenous languages of the Americas")'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '("Uto-Aztecan" OR Mayan OR Algonquian OR Athabaskan OR "Na-Dene" OR Siouan OR Iroquoian OR Arawakan OR Tupian OR "Tupi-Guarani" OR Quechuan OR Aymaran OR "Oto-Manguean" OR Salishan OR Cariban OR Panoan OR "Macro-Je" OR Tukanoan) AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [International Journal of American Linguistics, LIAMES Línguas Indígenas Americanas]
+        search: '${hist_broad}'
+
+  - id: other-families
+    name: コーカサス・ドラヴィダ・孤立した言語・古代語
+    color: "#95A5A6"
+    sources:
+      - name: 主題分類
+        type: openalex
+        search: '(Kartvelian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR Dravidian OR Brahui OR Burushaski OR Basque OR Sumerian OR Elamite OR Hurrian OR Urartian OR Etruscan OR "language isolate" OR Georgian OR Tamil)'
+        filter: '${histling}'
+      - name: 歴史言語学の語
+        type: openalex
+        search: '(Kartvelian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR Dravidian OR Burushaski OR Basque OR Sumerian OR Elamite OR Hurrian OR Etruscan OR Georgian OR Tamil OR Telugu OR Kannada OR Malayalam) AND ${hist}'
+        filter: '${linguistics}'
+      - name: 専門誌（歴史的な論文）
+        type: openalex
+        journals: [Journal of South Asian Languages and Linguistics]
+        search: '${hist_broad}'
+
+  - id: long-range
+    name: 大語族仮説と遠い系統関係
+    color: "#34495E"
+    sources:
+      - name: 検索
+        type: openalex
+        search: '(Nostratic OR Eurasiatic OR "Dene-Yeniseian" OR macrofamily OR "long-range comparison" OR "distant relationship" OR "deep genealogy" OR Austric OR "Sino-Caucasian" OR Borean OR "genetic relationship")'
+        filter: '${linguistics}'
+
+  # ───────── テーマ ─────────
 
   - id: methods
     name: 計量・系統の方法論
     color: "#2ECC71"
     sources:
-      - type: openalex
-        search: '("historical linguistics" OR "language phylogenetics" OR "sound change" OR "cognate detection" OR "comparative method") AND (computational OR Bayesian OR phylogenetic OR quantitative)'
-      - type: arxiv
-        query: 'abs:"historical linguistics" OR abs:"sound change" OR abs:"cognate detection" OR abs:"proto-language" OR abs:"language phylogeny"'
+      - name: 論文
+        type: openalex
+        search: '("historical linguistics" OR "language phylogenetics" OR "linguistic phylogenetics" OR "cognate detection" OR "sound change" OR "comparative method" OR lexicostatistics OR glottochronology OR "language family" OR "language families") AND (computational OR Bayesian OR phylogenetic OR quantitative OR "machine learning" OR neural OR automated)'
+        filter: '${linguistics}'
+      - name: arXiv
+        type: arxiv
+        query: 'abs:"historical linguistics" OR abs:"cognate detection" OR abs:"cognate identification" OR abs:"proto-language" OR abs:"protoform" OR abs:"language phylogeny" OR abs:"linguistic phylogenetics" OR abs:"language phylogenetics"'
     exclude:
       - machine translation
+
+  - id: sound-change
+    name: 音変化・音韻史・アクセント史
+    color: "#E91E63"
+    sources:
+      - name: 論文
+        type: openalex
+        search: '"sound change" OR "historical phonology" OR "phonological change" OR tonogenesis OR "chain shift" OR "sound correspondence" OR "sound correspondences" OR "accent history" OR "historical accentology" OR "sound law" OR "accentual change"'
+        filter: '${linguistics}'
+      - name: J-STAGE
+        type: jstage
+        queries:
+          - {text: 音韻史}
+          - {text: アクセント史}
+          - {cdjournal: onseikenkyu, text: 歴史}
+
+  - id: grammatical-change
+    name: 文法化・形態統語の変化
+    color: "#FF9800"
+    sources:
+      - name: 論文
+        type: openalex
+        search: 'grammaticalization OR grammaticalisation OR "historical syntax" OR "diachronic syntax" OR "syntactic change" OR constructionalization OR "morphosyntactic change" OR "morphological change"'
+        filter: '${histling}'
+
+  - id: semantic-change
+    name: 意味変化・語彙史・語源
+    color: "#795548"
+    sources:
+      - name: 論文
+        type: openalex
+        search: '"semantic change" OR "lexical semantic change" OR "semantic shift" OR "historical lexicology" OR "lexical replacement" OR "historical semantics" OR etymology OR etymological'
+        filter: '${histling}'
+
+  - id: contact
+    name: 言語接触・借用
+    color: "#00BCD4"
+    sources:
+      - name: 論文
+        type: openalex
+        search: '"language contact" OR loanword OR loanwords OR "lexical borrowing" OR "areal linguistics" OR "linguistic area" OR Sprachbund OR substrate OR "contact-induced"'
+        filter: '${histling}'
+
+  - id: prehistory
+    name: 言語先史（言語と考古・遺伝）
+    color: "#607D8B"
+    sources:
+      - name: 論文
+        type: openalex
+        search: '"linguistic prehistory" OR "linguistic palaeontology" OR "linguistic paleontology" OR archaeolinguistics OR "language dispersal" OR "linguistic homeland" OR Urheimat OR "language and archaeology" OR "language and genes" OR "ancient DNA" OR homeland OR "population history"'
+        filter: '${histling}'

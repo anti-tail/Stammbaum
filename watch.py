@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import os
 import re
+import string
 import sys
 import time
 import unicodedata
@@ -95,9 +96,18 @@ def oa_params(extra, settings):
     return p
 
 
+ISSN_RE = re.compile(r"^\d{4}-\d{3}[\dXx]$")
+
+
 def resolve_journal(name, settings, cache):
+    name = str(name)
     if name in cache:
         return cache[name]
+    if ISSN_RE.match(name):
+        s = get(OA + f"/sources/issn:{name}", oa_params({}, settings)).json()
+        sid = s["id"].rsplit("/", 1)[-1]
+        cache[name] = sid
+        return sid
     data = get(OA + "/sources", oa_params({"search": name, "per_page": 10}, settings)).json()
     results = data.get("results", [])
     exact = [s for s in results if (s.get("display_name") or "").casefold() == name.casefold()]
@@ -122,10 +132,17 @@ def oa_abstract(inv):
     return " ".join(pos[i] for i in sorted(pos))
 
 
+def expand(text, settings):
+    """検索式や絞り込みの中の ${名前} を settings.terms の中身に置き換える。"""
+    if not text:
+        return text
+    return string.Template(text).substitute(settings.get("terms") or {})
+
+
 def fetch_openalex(src, since, settings, cache):
     filters = [f"from_publication_date:{since.isoformat()}"]
-    params = {"sort": "publication_date:desc", "per_page": src.get("per_page", 50)}
-    q = src.get("search")
+    params = {"sort": "publication_date:desc", "per_page": src.get("per_page", 100)}
+    q = expand(src.get("search"), settings)
     if q:
         if src.get("fulltext"):
             params["search"] = q
@@ -139,7 +156,7 @@ def fetch_openalex(src, since, settings, cache):
             return []
         filters.append("primary_location.source.id:" + "|".join(ids))
     if src.get("filter"):
-        filters.append(src["filter"])
+        filters.append(expand(src["filter"], settings))
     params["filter"] = ",".join(filters)
     data = get(OA + "/works", oa_params(params, settings)).json()
 
@@ -234,10 +251,13 @@ def _jstage_authors(e):
 
 
 def fetch_jstage(src, since, settings, cache):
+    # queries: [{cdjournal: hlj}, {text: 日琉祖語}, {cdjournal: gengo, text: 祖語}, ...]
+    # 古い書き方（keywords と field）もそのまま使える。
     field = src.get("field", "text")  # text=全文 / article=題名 / abst=抄録 / keyword=キーワード
+    queries = list(src.get("queries") or []) + [{field: kw} for kw in src.get("keywords") or []]
     items = []
-    for kw in src["keywords"]:
-        params = {"service": 3, field: kw, "pubyearfrom": since.year, "count": src.get("count", 100)}
+    for q in queries:
+        params = {"service": 3, "pubyearfrom": since.year, "count": src.get("count", 100), **q}
         root = ET.fromstring(get("https://api.jstage.jst.go.jp/searchapi/do", params).content)
         for e in root:
             if _local(e.tag) != "entry":
@@ -312,6 +332,7 @@ def main():
     ap.add_argument("--config", default=str(ROOT / "config.yaml"))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--show", type=int, default=40, help="--dry-run で表示する件数の上限")
     args = ap.parse_args()
 
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
@@ -339,7 +360,12 @@ def main():
         for src in ch.get("sources", []):
             attempts += 1
             try:
-                items += FETCHERS[src["type"]](src, since, settings, cache)
+                got = FETCHERS[src["type"]](src, since, settings, cache)
+                for it in got:
+                    it["via"] = src.get("name") or src["type"]
+                if args.dry_run:
+                    log(f"  {src.get('name') or src['type']}: {len(got)} 件")
+                items += got
             except Exception as ex:  # 1つの取得元が落ちても他は続ける
                 failures += 1
                 log(f"  {src.get('type')} の取得に失敗: {ex}")
@@ -367,8 +393,9 @@ def main():
         color = int(str(ch.get("color", "5865F2")).lstrip("#"), 16)
 
         if args.dry_run:
-            for it, _ in to_post:
-                print(f"[{cid}] {it.get('date')}  {it['title']}  <{it.get('url')}>")
+            print(f"\n## {cid}（{ch.get('name', cid)}）新着 {len(new)} 件")
+            for it, _ in new[:args.show]:
+                print(f"- {it.get('date')} | {it['title'][:120]} | {(it.get('venue') or '')[:45]} | {it['via']}")
             continue
 
         try:

@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 22 * * *"   # 毎朝 7:17（日本時間）
   workflow_dispatch:         # 手動実行ボタン
+    inputs:
+      dry_run:
+        description: 投稿せずに結果をログに出すだけにする
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -20,12 +25,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python watch.py
+      - run: python watch.py ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
       - name: 既読リストを保存
-        if: always()
+        if: ${{ always() && !inputs.dry_run }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
