@@ -106,8 +106,9 @@ channels:
         type: openalex
         search: '(Uralic OR "Finno-Ugric" OR Samoyedic OR Finnic OR Saami OR Sami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty OR "Proto-Uralic")'
         filter: '${histling}'
-      - name: 歴史言語学の語
+      - name: 題名に言語名と歴史の語
         type: openalex
+        in: title
         search: '(Uralic OR "Finno-Ugric" OR Samoyedic OR Finnic OR Saami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty OR Hungarian OR Finnish OR Estonian)'
         title: '${hist_title}'
         filter: '${linguistics}'
@@ -134,8 +135,9 @@ channels:
         type: openalex
         search: '(Turkic OR Mongolic OR Tungusic OR Altaic OR Transeurasian OR Chuvash OR Khitan OR Manchu OR Jurchen OR Evenki OR "Old Turkic" OR "Middle Mongol" OR "Old Uyghur")'
         filter: '${histling}'
-      - name: 歴史言語学の語
+      - name: 題名に言語名と歴史の語
         type: openalex
+        in: title
         search: '(Turkic OR Mongolic OR Tungusic OR Altaic OR Transeurasian OR Chuvash OR Khitan OR Manchu OR Jurchen OR Evenki OR "Old Turkic" OR "Middle Mongol" OR "Old Uyghur")'
         title: '${hist_title}'
         filter: '${linguistics}'
@@ -155,8 +157,9 @@ channels:
         type: openalex
         search: '(Japonic OR Ryukyuan OR "Old Japanese" OR "Middle Japanese" OR "Proto-Japonic" OR "Proto-Japanese" OR "Proto-Ryukyuan" OR Okinawan OR Amami OR Miyako OR Yaeyama OR Yonaguni OR Hachijo OR "Japanese dialects" OR "Japanese accent" OR "Japanese pitch accent")'
         filter: '${histling}'
-      - name: 歴史言語学の語
+      - name: 題名に言語名と歴史の語
         type: openalex
+        in: title
         search: '(Japanese OR Japonic OR Ryukyuan)'
         title: '${hist_title}'
         filter: '${linguistics}'
@@ -187,8 +190,9 @@ channels:
         type: openalex
         search: '(Koreanic OR "Middle Korean" OR "Old Korean" OR "Proto-Korean" OR "Proto-Koreanic" OR Jeju OR "Korean dialects" OR Korean)'
         filter: '${histling}'
-      - name: 歴史言語学の語
+      - name: 題名に言語名と歴史の語
         type: openalex
+        in: title
         search: '(Korean OR Koreanic)'
         title: '${hist_title}'
         filter: '${linguistics}'
@@ -235,8 +239,9 @@ channels:
         type: openalex
         search: '("Sino-Tibetan" OR "Tibeto-Burman" OR "Trans-Himalayan" OR Sinitic OR "Old Chinese" OR "Middle Chinese" OR "Chinese dialects" OR "Old Tibetan" OR Tangut OR "Kuki-Chin" OR Qiangic OR "Lolo-Burmese" OR Bodish OR Kiranti)'
         filter: '${histling}'
-      - name: 歴史言語学の語
+      - name: 題名に言語名と歴史の語
         type: openalex
+        in: title
         search: '(Chinese OR Sinitic OR Cantonese OR Tibetan OR Burmese OR "Sino-Tibetan" OR "Tibeto-Burman")'
         title: '${hist_title}'
         filter: '${linguistics}'
@@ -266,8 +271,9 @@ channels:
         type: openalex
         search: '(Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR Aslian OR Bahnaric OR Katuic OR "Kra-Dai" OR "Tai-Kadai" OR "Proto-Tai" OR "Hmong-Mien" OR "Miao-Yao" OR Vietnamese OR Khmer OR Thai OR Hmong)'
         filter: '${histling}'
-      - name: 歴史言語学の語
+      - name: 題名に言語名と歴史の語
         type: openalex
+        in: title
         search: '(Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR "Kra-Dai" OR "Tai-Kadai" OR "Hmong-Mien" OR Vietnamese OR Khmer OR Thai OR Lao OR Hmong)'
         title: '${hist_title}'
         filter: '${linguistics}'
@@ -284,8 +290,9 @@ channels:
         type: openalex
         search: '(Austronesian OR "Malayo-Polynesian" OR "Proto-Austronesian" OR "Proto-Oceanic" OR "Oceanic languages" OR Polynesian OR Formosan OR "Philippine languages" OR Malagasy OR Malay OR Javanese)'
         filter: '${histling}'
-      - name: 歴史言語学の語
+      - name: 題名に言語名と歴史の語
         type: openalex
+        in: title
         search: '(Austronesian OR "Malayo-Polynesian" OR Polynesian OR Formosan OR Malay OR Indonesian OR Javanese OR Tagalog OR Malagasy OR Hawaiian OR Maori OR Fijian)'
         title: '${hist_title}'
         filter: '${linguistics}'
@@ -318,8 +325,9 @@ channels:
         type: openalex
         search: '(Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Cushitic OR Chadic OR Omotic OR Egyptian OR Coptic OR Akkadian OR Ugaritic OR Hebrew OR Aramaic OR Arabic)'
         filter: '${histling}'
-      - name: 歴史言語学の語
+      - name: 題名に言語名と歴史の語
         type: openalex
+        in: title
         search: '(Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Cushitic OR Chadic OR Omotic OR Egyptian OR Coptic OR Akkadian OR Ugaritic OR Hebrew OR Arabic OR Aramaic)'
         title: '${hist_title}'
         filter: '${linguistics}'
@@ -374,8 +382,9 @@ channels:
         type: openalex
         search: '(Kartvelian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR Dravidian OR Brahui OR Burushaski OR Basque OR Sumerian OR Elamite OR Hurrian OR Urartian OR Etruscan OR "language isolate" OR Georgian OR Tamil)'
         filter: '${histling}'
-      - name: 歴史言語学の語
+      - name: 題名に言語名と歴史の語
         type: openalex
+        in: title
         search: '(Kartvelian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR Dravidian OR Burushaski OR Basque OR Sumerian OR Elamite OR Hurrian OR Etruscan OR Georgian OR Tamil OR Telugu OR Kannada OR Malayalam)'
         title: '${hist_title}'
         filter: '${linguistics}'
@@ -485,4 +494,4 @@ channels:
         type: openalex
         in: title
         search: '(homeland OR dispersal OR expansion OR spread OR prehistory OR "time depth" OR dating) AND ("Indo-European" OR Austronesian OR Bantu OR Uralic OR Turkic OR Mongolic OR Tungusic OR Japonic OR Koreanic OR "Sino-Tibetan" OR "Trans-Himalayan" OR Transeurasian OR Austroasiatic OR "Kra-Dai" OR Dravidian OR Afroasiatic OR "Uto-Aztecan" OR Arawakan OR Tupian OR "Pama-Nyungan" OR "Trans-New Guinea")'
-        filter: 'primary_location.source.type:journal|book series|ebook platform|conference'
+        filter: 'primary_topic.subfield.id:1203|3310|1204,primary_location.source.type:journal|book series|ebook platform|conference'
