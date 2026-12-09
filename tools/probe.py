@@ -59,6 +59,8 @@ def probe_openalex(name, q, extra_filter, years):
     print(f"{since} 以降 {total} 件／直近30日 {month} 件")
     venues = oa("/works", filter=f_all, group_by="primary_location.source.id")["group_by"][:15]
     print("掲載誌の上位: " + "; ".join(f"{v['key_display_name']} ({v['count']})" for v in venues if v["key"]))
+    subs = oa("/works", filter=f_all, group_by="primary_topic.subfield.id")["group_by"][:4]
+    print("分野の上位: " + "; ".join(f"{t['key_display_name']} [{t['key'].rsplit('/', 1)[-1]}] ({t['count']})" for t in subs))
     topics = oa("/works", filter=f_all, group_by="primary_topic.id")["group_by"][:6]
     print("主題分類の上位: " + "; ".join(f"{t['key_display_name']} [{t['key'].rsplit('/', 1)[-1]}] ({t['count']})" for t in topics))
     sample = oa("/works", filter=f_recent, sort="publication_date:desc", per_page=12)["results"]
@@ -94,7 +96,9 @@ def _local(t):
 
 
 def probe_jstage(field, kw, years):
-    params = {"service": 3, field: kw, "pubyearfrom": TODAY.year - years, "count": 10}
+    params = {"service": 3, "pubyearfrom": TODAY.year - years, "count": 10}
+    for f, v in zip(field.split("+"), kw.split("+")):
+        params[f] = v
     r = S.get("https://api.jstage.jst.go.jp/searchapi/do", params=params, timeout=60)
     r.raise_for_status()
     root = ET.fromstring(r.content)
@@ -113,7 +117,10 @@ def probe_jstage(field, kw, years):
                 vals[name] = ja or en or ""
             elif name in ("pubyear", "doi"):
                 vals[name] = c.text
-        print(f"  - {vals.get('pubyear')} | {short(vals.get('article_title'))} | {vals.get('material_title')}")
+            elif name == "article_link":
+                vals["link"] = next((x.text for x in c if x.text), "")
+        code = (vals.get("link") or "").split("/article/")[-1].split("/")[0]
+        print(f"  - {vals.get('pubyear')} | {short(vals.get('article_title'))} | {vals.get('material_title')} [{code}]")
     time.sleep(1)
 
 
@@ -144,7 +151,7 @@ def main():
         if isinstance(spec, str):
             spec = {"search": spec}
         try:
-            probe_openalex(name, spec["search"], spec.get("filter"), years)
+            probe_openalex(name, spec["search"], spec.get("filter", plan.get("default_filter")), years)
         except Exception as ex:
             fails += 1
             print(f"\n### {name}: 失敗 {ex}")

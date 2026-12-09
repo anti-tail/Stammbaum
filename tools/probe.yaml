@@ -1,114 +1,103 @@
-# tools/probe.py に読ませる下見の計画。
+# tools/probe.py に読ませる下見の計画（2回目）
 years: 2
-
+default_filter: primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference
 journals:
-  総合:
-    - Diachronica
-    - Journal of Historical Linguistics
-    - Language Dynamics and Change
-    - Folia Linguistica Historica
-    - Folia Linguistica
-    - Transactions of the Philological Society
-    - Journal of Language Relationship
-    - Journal of Historical Syntax
-    - Papers in Historical Phonology
-    - Journal of Language Contact
-    - Journal of Language Evolution
-    - Language
-  印欧:
-    - Indogermanische Forschungen
-    - Historische Sprachforschung
-    - Journal of Indo-European Studies
-    - Indo-European Linguistics
-    - Münchener Studien zur Sprachwissenschaft
-    - Die Sprache
-    - Glotta
-    - Kratylos
-  ウラル:
-    - Finnisch-Ugrische Forschungen
-    - Journal de la Société Finno-Ougrienne
-    - Linguistica Uralica
-    - Eesti ja soome-ugri keeleteaduse ajakiri
-    - Nyelvtudományi Közlemények
-  北・中央アジア:
-    - Turkic Languages
-    - International Journal of Eurasian Linguistics
-    - Central Asiatic Journal
-    - Acta Orientalia Academiae Scientiarum Hungaricae
-    - Ural-Altaic Studies
-  東アジア:
-    - Journal of Japanese Linguistics
-    - Korean Linguistics
-    - Journal of East Asian Linguistics
-    - Gengo Kenkyu
-    - Journal of Chinese Linguistics
-    - Bulletin of Chinese Linguistics
-    - Cahiers de Linguistique Asie Orientale
-    - Language and Linguistics
-    - Linguistics of the Tibeto-Burman Area
-    - Himalayan Linguistics
-  東南アジア・太平洋:
-    - Journal of the Southeast Asian Linguistics Society
-    - Oceanic Linguistics
-    - NUSA
-    - Australian Journal of Linguistics
-    - Language and Linguistics in Melanesia
-  アフリカ・西アジア:
-    - Journal of African Languages and Linguistics
-    - Studies in African Linguistics
-    - Africana Linguistica
-    - Journal of Semitic Studies
-    - Brill's Journal of Afroasiatic Languages and Linguistics
-    - Bulletin of the School of Oriental and African Studies
-  南アジア・アメリカ:
-    - International Journal of Dravidian Linguistics
-    - International Journal of American Linguistics
-    - Amerindia
-
+  照合し直し:
+  - 2219-4029
+  - 1798-2987
+  - 2228-1339
+  - Language and Linguistics 語言暨語言學
+  - Asian Languages and Linguistics
+  - Folia Orientalia
+  - Afrika und Übersee
+  - LIAMES
+  - Studies in Language
+  - Journal of Historical Sociolinguistics
+  - Bulletin of Ugric Studies
+  - Folia Uralica Debreceniensia
+  - Japanese/Korean Linguistics
+  - Cambridge Semitic Languages and Cultures
+  - Kartvelian Heritage
+  - Wékwos
+  - Studia Etymologica Cracoviensia
+  - Altai Hakpo
+  - 국어학
+  - Journal of Korean Linguistics
+  - Frontiers in Chinese Linguistics
+  - Journal of Asian and African Studies
+  - Studia Orientalia Electronica
+  - Lingua Posnaniensis
+  - Voprosy Jazykoznanija
+  - Acta Linguistica Petropolitana
+  - Linguistic Typology
+  - Journal of Linguistic Geography
+  - Dialectologia
+  - Journal of Germanic Linguistics
+  - Journal of Celtic Linguistics
+  - Journal of Latin Linguistics
+  - Journal of Greek Linguistics
+  - Journal of Slavic Linguistics
+  - Baltistica
+  - Journal of South Asian Languages and Linguistics
+  - Journal of the American Oriental Society
+  - Journal of Afroasiatic Languages and Linguistics
 openalex:
-  総合_historical_linguistics: '"historical linguistics" OR "comparative method" OR "comparative-historical" OR "proto-language" OR "language change" OR diachronic'
-  印欧_狭: '("Indo-European" OR "Proto-Indo-European" OR Anatolian OR Hittite OR Luwian OR Tocharian OR Vedic OR Avestan OR Mycenaean OR "Proto-Germanic" OR "Proto-Celtic" OR "Proto-Slavic" OR "Balto-Slavic" OR "Indo-Iranian" OR "Proto-Italic")'
-  ウラル: '(Uralic OR "Finno-Ugric" OR "Proto-Uralic" OR Samoyedic OR Samoyed OR Finnic OR Saami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty) AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR loanword OR proto OR cognate OR "language contact")'
-  テュルク・モンゴル・ツングース: '(Turkic OR "Old Turkic" OR Chuvash OR Mongolic OR "Middle Mongol" OR Khitan OR Tungusic OR Manchu OR Jurchen OR Evenki OR Altaic OR Transeurasian) AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR loanword OR proto OR cognate OR "language contact")'
-  日琉: '(Japonic OR Ryukyuan OR "Old Japanese" OR "Middle Japanese" OR "Proto-Japonic" OR "Proto-Japanese" OR "Japanese dialects" OR "Eastern Old Japanese") AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR accent OR proto OR cognate OR phylogenetic)'
-  朝鮮: '(Koreanic OR "Middle Korean" OR "Old Korean" OR "Proto-Korean" OR Jeju OR "Korean dialects") AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR accent OR proto OR cognate)'
-  北東アジア諸語: '(Ainu OR Nivkh OR Gilyak OR Yukaghir OR "Chukotko-Kamchatkan" OR Chukchi OR Itelmen OR Koryak OR Yeniseian OR Ket) AND (language OR languages OR linguistic)'
-  シナ・チベット: '("Sino-Tibetan" OR "Tibeto-Burman" OR "Trans-Himalayan" OR Sinitic OR "Old Chinese" OR "Middle Chinese" OR "Old Tibetan" OR Tangut OR "Old Burmese") AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate OR phylogenetic)'
-  東南アジア大陸部: '(Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR Aslian OR "Kra-Dai" OR "Tai-Kadai" OR "Proto-Tai" OR "Hmong-Mien" OR "Miao-Yao") AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate OR phylogenetic OR tonogenesis)'
-  オーストロネシア: '(Austronesian OR "Malayo-Polynesian" OR Oceanic OR Polynesian OR Formosan OR "Proto-Austronesian") AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate OR phylogenetic OR subgrouping)'
-  パプア・オーストラリア: '(Papuan OR "Trans-New Guinea" OR "Pama-Nyungan" OR "Australian languages" OR "Aboriginal languages" OR "non-Pama-Nyungan") AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate OR phylogenetic OR subgrouping)'
-  アフロ・アジア: '(Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Cushitic OR Chadic OR Omotic OR Coptic OR Akkadian OR Ugaritic) AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate OR "comparative")'
-  アフリカ: '("Niger-Congo" OR "Atlantic-Congo" OR Bantu OR "Nilo-Saharan" OR Nilotic OR Mande OR Khoisan OR Khoe OR Kxa OR Tuu OR Gur OR Kwa) AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate OR phylogenetic OR subgrouping)'
-  アメリカ: '("Uto-Aztecan" OR Mayan OR Algonquian OR Athabaskan OR "Na-Dene" OR Siouan OR Iroquoian OR Arawakan OR Tupian OR "Tupi-Guarani" OR Quechuan OR Aymaran OR "Oto-Manguean" OR Otomanguean OR Salishan OR Cariban OR "Eskimo-Aleut" OR Panoan OR "Macro-Je") AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate OR phylogenetic)'
-  コーカサス: '(Kartvelian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR "Abkhaz-Adyghe" OR "Proto-Kartvelian") AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate)'
-  ドラヴィダ: '(Dravidian OR "Proto-Dravidian" OR "Old Tamil" OR Brahui) AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate)'
-  古代語・孤立語: '(Sumerian OR Elamite OR Hurrian OR Urartian OR Etruscan OR Basque OR "Proto-Basque" OR Burushaski OR "language isolate") AND (etymology OR reconstruction OR "sound change" OR diachronic OR historical OR proto OR cognate OR decipherment)'
-  遠隔系統: '(Nostratic OR Eurasiatic OR "Dene-Yeniseian" OR macrofamily OR "long-range comparison" OR "distant relationship" OR "deep genealogy")'
-  方法論: '("historical linguistics" OR "language phylogenetics" OR "linguistic phylogenetics" OR "cognate detection" OR "sound change" OR "comparative method" OR "lexicostatistics" OR glottochronology) AND (computational OR Bayesian OR phylogenetic OR quantitative OR "machine learning" OR "neural")'
-  音変化・音韻史: '"sound change" OR "historical phonology" OR "phonological change" OR tonogenesis OR "chain shift" OR "sound correspondence" OR "accent history"'
-  文法化・意味変化: 'grammaticalization OR grammaticalisation OR "syntactic change" OR "morphological change" OR "semantic change" OR "historical syntax" OR constructionalization'
-  言語接触・借用: '("language contact" OR loanword OR loanwords OR "lexical borrowing" OR "areal linguistics" OR "linguistic area" OR Sprachbund) AND (historical OR diachronic OR etymology OR prehistory OR "sound change")'
-  言語先史: '"linguistic prehistory" OR "linguistic palaeontology" OR "linguistic paleontology" OR archaeolinguistics OR "language dispersal" OR "farming/language dispersal" OR "linguistic homeland" OR Urheimat OR "language and archaeology"'
-
+  対照_総合_絞り込みなし:
+    search: '"historical linguistics" OR "comparative method" OR "proto-language" OR "language change" OR diachronic'
+    filter: ''
+  総合_絞り込みあり: '"historical linguistics" OR "comparative method" OR "proto-language" OR "language change" OR diachronic'
+  印欧: ("Indo-European" OR Anatolian OR Hittite OR Luwian OR Tocharian OR Vedic OR Avestan OR "Indo-Iranian" OR Mycenaean OR "Proto-Germanic" OR "Proto-Celtic" OR "Proto-Italic" OR "Proto-Slavic" OR "Balto-Slavic" OR "Proto-Indo-Iranian") AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  ウラル: (Uralic OR "Finno-Ugric" OR Samoyedic OR Samoyed OR Finnic OR Saami OR Sami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty OR Hungarian OR Finnish OR Estonian) AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  テュルク・モンゴル・ツングース: (Turkic OR Mongolic OR Tungusic OR Altaic OR Transeurasian OR Chuvash OR Yakut OR Khitan OR Manchu OR Jurchen OR Evenki OR "Old Turkic" OR "Middle Mongol") AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  日琉: (Japonic OR Ryukyuan OR Japanese OR Okinawan OR Amami OR Miyako OR Yaeyama OR Yonaguni OR Hachijo) AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  朝鮮: (Koreanic OR Korean OR Jeju) AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  シナ・チベット: ("Sino-Tibetan" OR "Tibeto-Burman" OR "Trans-Himalayan" OR Sinitic OR Chinese OR Tibetan OR Burmese OR Tangut OR "Kuki-Chin" OR Qiangic OR "Lolo-Burmese") AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  東南アジア大陸部: (Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR Vietnamese OR Khmer OR Aslian OR "Kra-Dai" OR "Tai-Kadai" OR Tai OR Thai OR Lao OR "Hmong-Mien" OR "Miao-Yao" OR Hmong) AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  オーストロネシア: (Austronesian OR "Malayo-Polynesian" OR Oceanic OR Polynesian OR Formosan OR Philippine OR Malagasy OR Malay) AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  パプア・オーストラリア: (Papuan OR "Trans-New Guinea" OR "New Guinea" OR "Pama-Nyungan" OR "Australian languages" OR "Aboriginal languages") AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  アフロ・アジア: (Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Amazigh OR Cushitic OR Chadic OR Omotic OR Egyptian OR Coptic OR Akkadian OR Ugaritic OR Aramaic OR Hebrew OR Arabic) AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  アフリカ: ("Niger-Congo" OR "Atlantic-Congo" OR Bantu OR "Nilo-Saharan" OR Nilotic OR Mande OR Khoisan OR "Khoe-Kwadi" OR Kxa OR Tuu OR Gur OR Kwa OR Songhay OR "African languages") AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  アメリカ: ("Uto-Aztecan" OR Mayan OR Algonquian OR Athabaskan OR "Na-Dene" OR Siouan OR Iroquoian OR Arawakan OR Tupian OR "Tupi-Guarani" OR Quechuan OR Quechua OR Aymaran OR "Oto-Manguean" OR Otomanguean OR Salishan OR Cariban OR "Eskimo-Aleut" OR Panoan OR "Macro-Je" OR Tukanoan OR Mixtec OR Zapotec OR Nahuatl OR "indigenous languages of the Americas") AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  その他_コーカサス・南アジア・古代: (Kartvelian OR Georgian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR Dravidian OR Tamil OR Brahui OR Burushaski OR Basque OR Sumerian OR Elamite OR Hurrian OR Urartian OR Etruscan OR "language isolate") AND (etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization)
+  北東アジア_歴史語なし: (Ainu OR Nivkh OR Gilyak OR Yukaghir OR "Chukotko-Kamchatkan" OR Chukchi OR Itelmen OR Koryak OR Yeniseian OR Ket OR "Eskimo-Aleut" OR Yupik OR Aleut)
+  遠隔系統: (Nostratic OR Eurasiatic OR "Dene-Yeniseian" OR macrofamily OR "long-range comparison" OR "distant relationship" OR "deep genealogy" OR Austric OR "Sino-Caucasian" OR Borean)
+  方法論: ("historical linguistics" OR "language phylogenetics" OR "linguistic phylogenetics" OR "cognate detection" OR "sound change" OR "comparative method" OR lexicostatistics OR glottochronology OR "language family" OR "language families") AND (computational OR Bayesian OR phylogenetic OR quantitative OR "machine learning" OR neural OR automated)
+  音変化・音韻史: '"sound change" OR "historical phonology" OR "phonological change" OR tonogenesis OR "chain shift" OR "sound correspondence" OR "sound correspondences" OR "accent history" OR "historical accentology" OR "sound law"'
+  文法化・統語変化: grammaticalization OR grammaticalisation OR "historical syntax" OR "diachronic syntax" OR "syntactic change" OR constructionalization OR "diachronic construction grammar" OR "morphosyntactic change"
+  意味変化・語彙史: '"semantic change" OR "lexical semantic change" OR "semantic shift" OR "historical lexicology" OR "lexical replacement"'
+  言語接触・借用: ("language contact" OR loanword OR loanwords OR "lexical borrowing" OR "areal linguistics" OR "linguistic area" OR Sprachbund OR substrate OR "contact-induced") AND (historical OR diachronic OR etymology OR prehistory OR "sound change" OR ancient OR medieval OR "Old")
+  言語先史: '"linguistic prehistory" OR "linguistic palaeontology" OR "linguistic paleontology" OR archaeolinguistics OR "language dispersal" OR "farming/language dispersal" OR "linguistic homeland" OR Urheimat OR "language and archaeology" OR "language and genes" OR homeland'
 jstage:
-  - {field: text, keyword: 日琉祖語}
-  - {field: article, keyword: 祖語}
-  - {field: text, keyword: 琉球祖語}
-  - {field: article, keyword: 上代日本語}
-  - {field: article, keyword: アクセント史}
-  - {field: article, keyword: 音韻史}
-  - {field: article, keyword: 語源}
-  - {field: article, keyword: 日本語史}
-  - {field: article, keyword: 中期朝鮮語}
-  - {field: article, keyword: 上古音}
-  - {field: article, keyword: 比較言語学}
-  - {field: text, keyword: 歴史言語学}
-  - {field: material, keyword: 言語研究}
-  - {field: material, keyword: 日本語の研究}
-
-arxiv:
-  - 'abs:"historical linguistics"'
-  - 'abs:"sound change"'
-  - 'abs:"cognate detection" OR abs:"cognate identification"'
-  - 'abs:"language phylogeny" OR abs:"linguistic phylogenetics" OR abs:"language phylogenetics"'
-  - 'abs:"proto-language" OR abs:"protolanguage reconstruction"'
+- field: material
+  keyword: 歴史言語学
+- field: material
+  keyword: 音声研究
+- field: material
+  keyword: 日本語の研究
+- field: material
+  keyword: 日本方言研究会研究発表会発表原稿集
+- field: material
+  keyword: 言語研究
+- field: material
+  keyword: 訓点語と訓点資料
+- field: material
+  keyword: 北方言語研究
+- field: text+material
+  keyword: アクセント+音声研究
+- field: text
+  keyword: 上代語
+- field: text
+  keyword: 上代日本語
+- field: text
+  keyword: 中期朝鮮語
+- field: text
+  keyword: アイヌ語
+- field: text
+  keyword: ニヴフ語
+- field: text
+  keyword: 上古音
+- field: text
+  keyword: 比較言語学
+- field: text
+  keyword: 音韻史
+arxiv: []
