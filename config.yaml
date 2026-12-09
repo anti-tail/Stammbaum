@@ -18,10 +18,26 @@ settings:
     hist: '(etymology OR etymological OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR protolanguage OR "proto-language" OR cognate OR cognates OR "comparative method" OR "comparative-historical" OR "internal reconstruction" OR "comparative reconstruction" OR "linguistic reconstruction" OR "phonological reconstruction" OR subgrouping OR "language phylogeny")'
     # 同じく広め。専門誌の中から歴史的な論文を拾うときに使う
     hist_broad: '(etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization OR historical OR "Old")'
+    # 題名に入っていれば歴史的な研究とみなす語。現代語の名前で引くときに題名へかける
+    hist_title: '(etymology OR etymological OR etymologies OR historical OR history OR diachronic OR diachrony OR proto OR reconstruction OR reconstructing OR cognate OR cognates OR "sound change" OR grammaticalization OR grammaticalisation OR loanword OR loanwords OR "Old" OR "Middle" OR origin OR origins OR archaic)'
     # 言語学の論文だけに絞る。リポジトリ（Zenodo など）と、語学教育・翻訳・談話分析の分類は除く
     linguistics: 'primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542'
     # OpenAlex の主題分類が「Linguistics and language evolution」か「Historical Linguistics and Language Studies」の論文だけに絞る
     histling: 'primary_topic.id:T12768|T13156,primary_location.source.type:journal|book series|ebook platform|conference'
+
+# J-STAGE で拾う言語学の雑誌（この一覧にない雑誌の論文は流さない）
+x-jstage-venues: &ling_venues
+  - 歴史言語学
+  - 言語研究
+  - 音声研究
+  - 日本語の研究
+  - 日本方言研究会研究発表会発表原稿集
+  - Language in Japan
+  - 朝鮮語研究
+  - 中国語学
+  - 北海道立北方民族博物館研究紀要
+  - 国立アイヌ民族博物館研究紀要
+  - 実験音声学・言語学研究
 
 channels:
 
@@ -88,7 +104,8 @@ channels:
         filter: '${histling}'
       - name: 歴史言語学の語
         type: openalex
-        search: '(Uralic OR "Finno-Ugric" OR Samoyedic OR Finnic OR Saami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty OR Hungarian OR Finnish OR Estonian) AND ${hist}'
+        search: '(Uralic OR "Finno-Ugric" OR Samoyedic OR Finnic OR Saami OR Mordvinic OR Permic OR Ugric OR Mansi OR Khanty OR Hungarian OR Finnish OR Estonian)'
+        title: '${hist_title}'
         filter: '${linguistics}'
       - name: 専門誌（全論文）
         type: openalex
@@ -115,7 +132,8 @@ channels:
         filter: '${histling}'
       - name: 歴史言語学の語
         type: openalex
-        search: '(Turkic OR Mongolic OR Tungusic OR Altaic OR Transeurasian OR Chuvash OR Khitan OR Manchu OR Jurchen OR Evenki OR "Old Turkic" OR "Middle Mongol" OR "Old Uyghur") AND ${hist}'
+        search: '(Turkic OR Mongolic OR Tungusic OR Altaic OR Transeurasian OR Chuvash OR Khitan OR Manchu OR Jurchen OR Evenki OR "Old Turkic" OR "Middle Mongol" OR "Old Uyghur")'
+        title: '${hist_title}'
         filter: '${linguistics}'
       - name: 専門誌（全論文）
         type: openalex
@@ -135,7 +153,8 @@ channels:
         filter: '${histling}'
       - name: 歴史言語学の語
         type: openalex
-        search: 'Japanese AND ${hist}'
+        search: '(Japanese OR Japonic OR Ryukyuan)'
+        title: '${hist_title}'
         filter: '${linguistics}'
       - name: 専門誌（歴史的な論文）
         type: openalex
@@ -143,17 +162,18 @@ channels:
         search: '${hist_broad}'
       - name: J-STAGE
         type: jstage
+        only_venues: *ling_venues
         queries:
           - {text: 日琉祖語}
           - {text: 琉球祖語}
           - {text: 琉球諸語}
           - {text: 上代語}
           - {text: 上代日本語}
+          - {text: 中古日本語}
           - {text: アクセント史}
           - {text: 音韻史}
-          - {cdjournal: nihongonokenkyu, text: 史的}
-          - {cdjournal: hougen, text: 祖語}
-          - {cdjournal: gengo, text: 祖語}
+          - {text: 日本語史}
+          - {text: Old Japanese}
 
   - id: koreanic
     name: 朝鮮語族
@@ -165,7 +185,8 @@ channels:
         filter: '${histling}'
       - name: 歴史言語学の語
         type: openalex
-        search: '(Korean OR Koreanic) AND ${hist}'
+        search: '(Korean OR Koreanic)'
+        title: '${hist_title}'
         filter: '${linguistics}'
       - name: 専門誌（歴史的な論文）
         type: openalex
@@ -173,10 +194,15 @@ channels:
         search: '${hist_broad}'
       - name: J-STAGE
         type: jstage
+        only_venues: *ling_venues
         queries:
           - {text: 中期朝鮮語}
           - {text: 朝鮮語史}
-          - {cdjournal: koreanlinguistics, text: 歴史}
+          - {text: 朝鮮漢字音}
+          - {text: 訓民正音}
+
+    exclude:
+      - Persian Language and Korean Language
 
   - id: northeast-asia
     name: アイヌ語・ニヴフ語と北東アジアの諸語
@@ -192,10 +218,11 @@ channels:
         filter: '${linguistics}'
       - name: J-STAGE
         type: jstage
+        only_venues: *ling_venues
         queries:
-          - {text: アイヌ語 語源}
-          - {text: アイヌ語 祖語}
+          - {text: アイヌ語}
           - {text: ニヴフ語}
+          - {text: ウイルタ語}
 
   - id: sino-tibetan
     name: シナ・チベット語族
@@ -207,7 +234,8 @@ channels:
         filter: '${histling}'
       - name: 歴史言語学の語
         type: openalex
-        search: '(Chinese OR Sinitic OR Tibetan OR Burmese OR "Sino-Tibetan" OR "Tibeto-Burman") AND ${hist}'
+        search: '(Chinese OR Sinitic OR Cantonese OR Tibetan OR Burmese OR "Sino-Tibetan" OR "Tibeto-Burman")'
+        title: '${hist_title}'
         filter: '${linguistics}'
       - name: 専門誌（歴史的な論文）
         type: openalex
@@ -220,9 +248,11 @@ channels:
         search: '${hist_broad}'
       - name: J-STAGE
         type: jstage
+        only_venues: *ling_venues
         queries:
-          - {cdjournal: chuugokugogaku, text: 中古音}
-          - {cdjournal: chuugokugogaku, text: 上古音}
+          - {text: 中古音}
+          - {text: 上古音}
+          - {text: 漢語系諸語}
           - {text: チベット・ビルマ}
 
   - id: mainland-southeast-asia
@@ -235,7 +265,8 @@ channels:
         filter: '${histling}'
       - name: 歴史言語学の語
         type: openalex
-        search: '(Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR "Kra-Dai" OR "Tai-Kadai" OR "Hmong-Mien" OR Vietnamese OR Khmer OR Thai OR Lao OR Hmong) AND ${hist}'
+        search: '(Austroasiatic OR "Mon-Khmer" OR Munda OR Vietic OR "Kra-Dai" OR "Tai-Kadai" OR "Hmong-Mien" OR Vietnamese OR Khmer OR Thai OR Lao OR Hmong)'
+        title: '${hist_title}'
         filter: '${linguistics}'
       - name: 専門誌（歴史的な論文）
         type: openalex
@@ -252,7 +283,8 @@ channels:
         filter: '${histling}'
       - name: 歴史言語学の語
         type: openalex
-        search: '(Austronesian OR "Malayo-Polynesian" OR Polynesian OR Formosan OR Malay OR Indonesian OR Javanese OR Tagalog OR Malagasy OR Hawaiian OR Maori OR Fijian) AND ${hist}'
+        search: '(Austronesian OR "Malayo-Polynesian" OR Polynesian OR Formosan OR Malay OR Indonesian OR Javanese OR Tagalog OR Malagasy OR Hawaiian OR Maori OR Fijian)'
+        title: '${hist_title}'
         filter: '${linguistics}'
       - name: 専門誌（全論文）
         type: openalex
@@ -285,7 +317,8 @@ channels:
         filter: '${histling}'
       - name: 歴史言語学の語
         type: openalex
-        search: '(Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Cushitic OR Chadic OR Omotic OR Egyptian OR Coptic OR Akkadian OR Ugaritic OR "Biblical Hebrew" OR "Classical Arabic" OR Aramaic) AND ${hist}'
+        search: '(Afroasiatic OR "Afro-Asiatic" OR Semitic OR Berber OR Cushitic OR Chadic OR Omotic OR Egyptian OR Coptic OR Akkadian OR Ugaritic OR Hebrew OR Arabic OR Aramaic)'
+        title: '${hist_title}'
         filter: '${linguistics}'
       - name: 専門誌（全論文）
         type: openalex
@@ -340,7 +373,8 @@ channels:
         filter: '${histling}'
       - name: 歴史言語学の語
         type: openalex
-        search: '(Kartvelian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR Dravidian OR Burushaski OR Basque OR Sumerian OR Elamite OR Hurrian OR Etruscan OR Georgian OR Tamil OR Telugu OR Kannada OR Malayalam) AND ${hist}'
+        search: '(Kartvelian OR "Northwest Caucasian" OR "Northeast Caucasian" OR "Nakh-Daghestanian" OR Dravidian OR Burushaski OR Basque OR Sumerian OR Elamite OR Hurrian OR Etruscan OR Georgian OR Tamil OR Telugu OR Kannada OR Malayalam)'
+        title: '${hist_title}'
         filter: '${linguistics}'
       - name: 専門誌（歴史的な論文）
         type: openalex
@@ -376,43 +410,67 @@ channels:
     name: 音変化・音韻史・アクセント史
     color: "#E91E63"
     sources:
-      - name: 論文
+      - name: 題名
         type: openalex
-        search: '"sound change" OR "historical phonology" OR "phonological change" OR tonogenesis OR "chain shift" OR "sound correspondence" OR "sound correspondences" OR "accent history" OR "historical accentology" OR "sound law" OR "accentual change"'
+        in: title
+        search: '"sound change" OR "sound changes" OR "historical phonology" OR "phonological change" OR "phonological history" OR tonogenesis OR "chain shift" OR "sound correspondence" OR "sound correspondences" OR "accent history" OR "historical accentology" OR "sound law" OR "accentual change" OR palatalization OR lenition OR merger'
+        filter: '${histling}'
+      - name: 題名（歴史言語学以外の分類も含む）
+        type: openalex
+        in: title
+        search: '"sound change" OR "sound changes" OR "historical phonology" OR "phonological change" OR tonogenesis OR "chain shift" OR "sound correspondence" OR "sound correspondences" OR "historical accentology" OR "sound law"'
         filter: '${linguistics}'
       - name: J-STAGE
         type: jstage
+        only_venues: *ling_venues
         queries:
           - {text: 音韻史}
           - {text: アクセント史}
-          - {cdjournal: onseikenkyu, text: 歴史}
+          - {text: 音変化}
+          - {text: 祖語}
 
   - id: grammatical-change
     name: 文法化・形態統語の変化
     color: "#FF9800"
     sources:
-      - name: 論文
+      - name: 題名
         type: openalex
-        search: 'grammaticalization OR grammaticalisation OR "historical syntax" OR "diachronic syntax" OR "syntactic change" OR constructionalization OR "morphosyntactic change" OR "morphological change"'
+        in: title
+        search: '"grammaticalization" OR "grammaticalisation" OR grammaticalized OR grammaticalised OR "historical syntax" OR "diachronic syntax" OR "syntactic change" OR constructionalization OR "morphosyntactic change" OR "morphological change" OR "diachronic construction grammar" OR "rise of" OR "emergence of" OR "development of" OR "origin of"'
         filter: '${histling}'
+      - name: 題名（歴史言語学以外の分類も含む）
+        type: openalex
+        in: title
+        search: '"grammaticalization" OR "grammaticalisation" OR "historical syntax" OR "diachronic syntax" OR "syntactic change" OR constructionalization OR "morphosyntactic change" OR "diachronic construction grammar"'
+        filter: '${linguistics}'
+    exclude:
+      - grammatical tradition
+      - grammarian
 
   - id: semantic-change
     name: 意味変化・語彙史・語源
     color: "#795548"
     sources:
-      - name: 論文
+      - name: 題名
         type: openalex
-        search: '"semantic change" OR "lexical semantic change" OR "semantic shift" OR "historical lexicology" OR "lexical replacement" OR "historical semantics" OR etymology OR etymological'
-        filter: '${histling}'
+        in: title
+        search: '"semantic change" OR "lexical semantic change" OR "semantic shift" OR "semantic development" OR "historical lexicology" OR "lexical replacement" OR "historical semantics" OR etymology OR etymological OR etymologies OR etymologica'
+        filter: '${linguistics}'
 
   - id: contact
     name: 言語接触・借用
     color: "#00BCD4"
     sources:
-      - name: 論文
+      - name: 題名
         type: openalex
-        search: '"language contact" OR loanword OR loanwords OR "lexical borrowing" OR "areal linguistics" OR "linguistic area" OR Sprachbund OR substrate OR "contact-induced"'
+        in: title
+        search: '"language contact" OR loanword OR loanwords OR "lexical borrowing" OR "areal linguistics" OR "linguistic area" OR Sprachbund OR substrate OR substratum OR superstrate OR "contact-induced" OR "borrowed"'
         filter: '${histling}'
+      - name: 題名（歴史言語学以外の分類も含む）
+        type: openalex
+        in: title
+        search: '("language contact" OR loanword OR loanwords OR "lexical borrowing" OR "contact-induced" OR substrate OR substratum) AND (historical OR diachronic OR "Old" OR "Middle" OR ancient OR medieval OR early OR proto OR etymology)'
+        filter: '${linguistics}'
 
   - id: prehistory
     name: 言語先史（言語と考古・遺伝）
@@ -420,5 +478,10 @@ channels:
     sources:
       - name: 論文
         type: openalex
-        search: '"linguistic prehistory" OR "linguistic palaeontology" OR "linguistic paleontology" OR archaeolinguistics OR "language dispersal" OR "linguistic homeland" OR Urheimat OR "language and archaeology" OR "language and genes" OR "ancient DNA" OR homeland OR "population history"'
-        filter: '${histling}'
+        search: '"linguistic prehistory" OR "linguistic palaeontology" OR "linguistic paleontology" OR archaeolinguistics OR "language dispersal" OR "linguistic homeland" OR Urheimat OR "language and archaeology" OR "language and genes" OR "farming/language dispersal"'
+        filter: 'primary_topic.subfield.id:1203|3310|1204|1205|1311'
+      - name: 題名
+        type: openalex
+        in: title
+        search: '("homeland" OR "dispersal" OR "expansion" OR "spread" OR "prehistory" OR "origins") AND ("language" OR "languages" OR "linguistic" OR "speakers" OR Indo-European OR Austronesian OR Bantu OR Uralic OR Turkic OR Japonic OR "Sino-Tibetan" OR Transeurasian)'
+        filter: 'primary_topic.subfield.id:1203|3310|1204,primary_location.source.type:journal|book series|ebook platform|conference'

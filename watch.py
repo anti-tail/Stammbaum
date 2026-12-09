@@ -149,7 +149,11 @@ def fetch_openalex(src, since, settings, cache):
         else:
             if "," in q:
                 raise ValueError("OpenAlex の検索式にカンマは使えません")
-            filters.append(f"title_and_abstract.search:{q}")
+            field = "title" if src.get("in") == "title" else "title_and_abstract"
+            filters.append(f"{field}.search:{q}")
+    t = expand(src.get("title"), settings)
+    if t:
+        filters.append(f"title.search:{t}")
     if src.get("journals"):
         ids = [i for i in (resolve_journal(n, settings, cache) for n in src["journals"]) if i]
         if not ids:
@@ -265,12 +269,15 @@ def fetch_jstage(src, since, settings, cache):
             title = _text_pref(_child(e, "article_title"))
             if not title:
                 continue
+            venue = _text_pref(_child(e, "material_title"))
+            if src.get("only_venues") and venue not in src["only_venues"]:
+                continue
             doi_el = _child(e, "doi")
             year_el = _child(e, "pubyear")
             items.append({
                 "title": title,
                 "authors": _jstage_authors(e),
-                "venue": _text_pref(_child(e, "material_title")),
+                "venue": venue,
                 "date": (year_el.text or "").strip() if year_el is not None else "",
                 "url": _text_pref(_child(e, "article_link")),
                 "doi": clean_doi(doi_el.text if doi_el is not None else None),
@@ -313,6 +320,19 @@ def post(webhook, payload):
 
 
 # ---------- 本体 ----------
+
+JUNK_TITLE = re.compile(
+    r"^\s*(issue information|front matter|back matter|frontmatter|backmatter|table of contents|contents|"
+    r"editorial board|masthead|title page|copyright page|index|indexes|epilogue|prologue|preface|foreword|"
+    r"introduction|conclusion|notes on contributors|list of contributors|books received|"
+    r"目次|ごあいさつ|まえがき|あとがき|はしがき|編集後記|奥付|表紙)\s*$", re.I)
+
+
+def is_junk(it) -> bool:
+    title = (it.get("title") or "").strip()
+    venue = (it.get("venue") or "").strip()
+    return bool(JUNK_TITLE.match(title)) or (venue and title.casefold() == venue.casefold())
+
 
 def load_webhooks(raw: str) -> dict:
     """DISCORD_WEBHOOKS を読む。末尾のカンマは許す。URL はログに出さない。"""
@@ -380,7 +400,7 @@ def main():
                 continue
             batch |= ks
             text = it["title"] + " " + (it.get("abstract") or "")
-            if any(p.search(text) for p in excl):
+            if is_junk(it) or any(p.search(text) for p in excl):
                 for k in ks:
                     ch_seen[k] = TODAY.isoformat()
                 continue
