@@ -12,6 +12,10 @@ settings:
   bot_name: Stammbaum
   mailto: ""               # 連絡先メール（任意）
 
+  # どのチャンネルでも流さない論文（題名か抄録に当たる正規表現）
+  exclude:
+    - Persian Language and Korean Language    # 同じ投稿者による大量の連載
+
   # 検索式と絞り込みの部品。検索式の中で ${hist} のように書くと、ここの中身に置き換わる。
   terms:
     # 歴史言語学の論文に出てくる語（厳しめ）。現代語の名前と組み合わせるときに使う
@@ -19,7 +23,7 @@ settings:
     # 同じく広め。専門誌の中から歴史的な論文を拾うときに使う
     hist_broad: '(etymology OR etymological OR reconstruction OR reconstructed OR "sound change" OR "sound law" OR "historical phonology" OR "historical morphology" OR "historical linguistics" OR "historical syntax" OR "language history" OR diachronic OR diachrony OR proto OR protolanguage OR cognate OR cognates OR loanword OR loanwords OR "language contact" OR phylogeny OR phylogenetic OR subgrouping OR "comparative method" OR grammaticalization OR historical OR "Old")'
     # 題名に入っていれば歴史的な研究とみなす語。現代語の名前で引くときに題名へかける
-    hist_title: '(etymology OR etymological OR etymologies OR historical OR history OR diachronic OR diachrony OR proto OR reconstruction OR reconstructing OR cognate OR cognates OR "sound change" OR grammaticalization OR grammaticalisation OR loanword OR loanwords OR "Old" OR "Middle" OR origin OR origins OR archaic)'
+    hist_title: '(etymology OR etymological OR etymologies OR historical OR history OR diachronic OR diachrony OR proto OR reconstruction OR reconstructing OR cognate OR cognates OR "sound change" OR grammaticalization OR grammaticalisation OR loanword OR loanwords OR origin OR origins OR archaic)'
     # 言語学の論文だけに絞る。リポジトリ（Zenodo など）と、語学教育・翻訳・談話分析の分類は除く
     linguistics: 'primary_topic.subfield.id:1203|3310,primary_location.source.type:journal|book series|ebook platform|conference,primary_topic.id:!T10021,primary_topic.id:!T10759,primary_topic.id:!T10366,primary_topic.id:!T12542'
     # OpenAlex の主題分類が「Linguistics and language evolution」か「Historical Linguistics and Language Studies」の論文だけに絞る
@@ -201,8 +205,6 @@ channels:
           - {text: 朝鮮漢字音}
           - {text: 訓民正音}
 
-    exclude:
-      - Persian Language and Korean Language
 
   - id: northeast-asia
     name: アイヌ語・ニヴフ語と北東アジアの諸語
@@ -220,9 +222,10 @@ channels:
         type: jstage
         only_venues: *ling_venues
         queries:
-          - {text: アイヌ語}
-          - {text: ニヴフ語}
-          - {text: ウイルタ語}
+          - {article: アイヌ語}
+          - {article: ニヴフ}
+          - {article: ウイルタ}
+          - {article: 樺太}
 
   - id: sino-tibetan
     name: シナ・チベット語族
@@ -433,19 +436,16 @@ channels:
     name: 文法化・形態統語の変化
     color: "#FF9800"
     sources:
+      # OpenAlex では grammaticalization と grammatical が同じ語幹になるため、変化を表す語と組み合わせる
       - name: 題名
         type: openalex
         in: title
-        search: '"grammaticalization" OR "grammaticalisation" OR grammaticalized OR grammaticalised OR "historical syntax" OR "diachronic syntax" OR "syntactic change" OR constructionalization OR "morphosyntactic change" OR "morphological change" OR "diachronic construction grammar" OR "rise of" OR "emergence of" OR "development of" OR "origin of"'
-        filter: '${histling}'
-      - name: 題名（歴史言語学以外の分類も含む）
-        type: openalex
-        in: title
-        search: '"grammaticalization" OR "grammaticalisation" OR "historical syntax" OR "diachronic syntax" OR "syntactic change" OR constructionalization OR "morphosyntactic change" OR "diachronic construction grammar"'
+        search: '"syntactic change" OR "historical syntax" OR "diachronic syntax" OR "morphosyntactic change" OR "morphological change" OR constructionalization OR "diachronic construction grammar" OR (grammaticalization AND (diachronic OR diachrony OR historical OR emergence OR rise OR origin OR origins OR development OR evolution OR pathway OR pathways OR source OR sources OR change))'
         filter: '${linguistics}'
     exclude:
-      - grammatical tradition
+      - grammatical (tradition|thought|criticism)
       - grammarian
+      - textbook
 
   - id: semantic-change
     name: 意味変化・語彙史・語源
@@ -461,15 +461,16 @@ channels:
     name: 言語接触・借用
     color: "#00BCD4"
     sources:
+      # areal は OpenAlex の検索で無視される語なので使わない
       - name: 題名
         type: openalex
         in: title
-        search: '"language contact" OR loanword OR loanwords OR "lexical borrowing" OR "areal linguistics" OR "linguistic area" OR Sprachbund OR substrate OR substratum OR superstrate OR "contact-induced" OR "borrowed"'
+        search: '"language contact" OR loanword OR loanwords OR "lexical borrowing" OR "linguistic area" OR Sprachbund OR substrate OR substratum OR superstrate OR "contact-induced"'
         filter: '${histling}'
       - name: 題名（歴史言語学以外の分類も含む）
         type: openalex
         in: title
-        search: '("language contact" OR loanword OR loanwords OR "lexical borrowing" OR "contact-induced" OR substrate OR substratum) AND (historical OR diachronic OR "Old" OR "Middle" OR ancient OR medieval OR early OR proto OR etymology)'
+        search: '("language contact" OR loanword OR loanwords OR "lexical borrowing" OR "contact-induced" OR substrate OR substratum) AND (historical OR diachronic OR ancient OR medieval OR early OR proto OR etymology OR prehistoric)'
         filter: '${linguistics}'
 
   - id: prehistory
@@ -478,10 +479,10 @@ channels:
     sources:
       - name: 論文
         type: openalex
-        search: '"linguistic prehistory" OR "linguistic palaeontology" OR "linguistic paleontology" OR archaeolinguistics OR "language dispersal" OR "linguistic homeland" OR Urheimat OR "language and archaeology" OR "language and genes" OR "farming/language dispersal"'
-        filter: 'primary_topic.subfield.id:1203|3310|1204|1205|1311'
-      - name: 題名
+        search: '"linguistic prehistory" OR "linguistic palaeontology" OR "linguistic paleontology" OR archaeolinguistics OR "language dispersal" OR "linguistic homeland" OR Urheimat OR "language and archaeology" OR "language and genes"'
+        filter: 'primary_location.source.type:journal|book series|ebook platform|conference'
+      - name: 語族の故地・拡散
         type: openalex
         in: title
-        search: '("homeland" OR "dispersal" OR "expansion" OR "spread" OR "prehistory" OR "origins") AND ("language" OR "languages" OR "linguistic" OR "speakers" OR Indo-European OR Austronesian OR Bantu OR Uralic OR Turkic OR Japonic OR "Sino-Tibetan" OR Transeurasian)'
-        filter: 'primary_topic.subfield.id:1203|3310|1204,primary_location.source.type:journal|book series|ebook platform|conference'
+        search: '(homeland OR dispersal OR expansion OR spread OR prehistory OR "time depth" OR dating) AND ("Indo-European" OR Austronesian OR Bantu OR Uralic OR Turkic OR Mongolic OR Tungusic OR Japonic OR Koreanic OR "Sino-Tibetan" OR "Trans-Himalayan" OR Transeurasian OR Austroasiatic OR "Kra-Dai" OR Dravidian OR Afroasiatic OR "Uto-Aztecan" OR Arawakan OR Tupian OR "Pama-Nyungan" OR "Trans-New Guinea")'
+        filter: 'primary_location.source.type:journal|book series|ebook platform|conference'

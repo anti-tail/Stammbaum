@@ -392,7 +392,7 @@ def main():
 
         first_run = cid not in seen
         ch_seen = seen.setdefault(cid, {})
-        excl = [re.compile(p, re.I) for p in ch.get("exclude", [])]
+        excl = [re.compile(p, re.I) for p in list(settings.get("exclude") or []) + list(ch.get("exclude") or [])]
         new, batch = [], set()
         for it in items:
             ks = item_keys(it)

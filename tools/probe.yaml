@@ -1,27 +1,27 @@
-# 語句検索の確認
+# tools/probe.py に読ませる下見の計画の例。
+# Actions の「検索式の下見」を手動で実行すると、結果がログに出る。
+years: 2
+
+# 雑誌名か ISSN を書くと、OpenAlex 上のどの雑誌に当たるかと、年ごとの掲載数を表示する
+journals:
+  例:
+    - Diachronica
+    - 2219-4029
+
+# 検索式ごとに、件数・掲載誌の上位・主題分類の上位・最近の題名を表示する
+openalex:
+  日琉_主題分類:
+    search: '(Japonic OR Ryukyuan OR "Old Japanese" OR "Proto-Japonic")'
+    filter: 'primary_topic.id:T12768|T13156,primary_location.source.type:journal|book series|ebook platform|conference'
+
+# 絞り込みだけを書くと件数を表示する（語句検索のふるまいを確かめるときなどに）
 raw_counts:
-- title.search:linguistics
-- title.search:areal
-- title.search:areal linguistics
-- title.search:"areal linguistics"
-- title.search:areal AND linguistics
-- title.search:"language contact"
-- title.search:language contact
-- title.search:language AND contact
-- title_and_abstract.search:"language contact"
-- title_and_abstract.search:language contact
-- title_and_abstract.search:language AND contact
-- title.search:grammaticalization
-- title.search:grammatical
-- title.search:"grammaticalization"
-- title.search:older
-- title.search:"Old Japanese"
-- title.search:Old Japanese
-- title.search.no_stem:grammaticalization
-- title.search.no_stem:"language contact"
-- title_and_abstract.search.no_stem:"language contact"
-- display_name.search:"language contact"
-search_counts:
-- '"language contact"'
-- language contact
-- language AND contact
+  - 'title.search:"language contact"'
+
+# J-STAGE は検索の条件を「項目+項目」「値+値」の形で書く
+jstage:
+  - {field: cdjournal, keyword: hlj}
+  - {field: text, keyword: 日琉祖語}
+
+arxiv:
+  - 'abs:"historical linguistics"'
